@@ -5,6 +5,7 @@ import { AppController } from './app.controller.js';
 import { AuthModule } from './auth/auth.module.js';
 import { DepartmentModule } from './department/department.module.js';
 import { StudentModule } from './student/student.module.js';
+import { FacultyModule } from './faculty/faculty.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { StudentModule } from './student/student.module.js';
     AuthModule,
     DepartmentModule,
     StudentModule,
+    FacultyModule,
   ],
   controllers: [AppController],
 })

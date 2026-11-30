@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   CanActivate,
@@ -18,12 +19,19 @@ export class RolesGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
 
-    if (!requiredRoles) {
-      return true;
-    }
-
     const request = context.switchToHttp().getRequest();
     const user = request.user;
+
+    console.log('===== ROLE DEBUG =====');
+    console.log('URL:', request.method, request.url);
+    console.log('Controller:', context.getClass().name);
+    console.log('Handler:', context.getHandler().name);
+    console.log('Required roles:', requiredRoles);
+    console.log('Authenticated user:', user);
+
+    if (!requiredRoles || requiredRoles.length === 0) {
+      return true;
+    }
 
     if (!user || !requiredRoles.includes(user.role)) {
       throw new ForbiddenException(

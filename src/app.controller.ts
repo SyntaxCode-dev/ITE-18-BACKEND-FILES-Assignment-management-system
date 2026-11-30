@@ -22,8 +22,8 @@ export class AppController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
+  @Get('faculty-only')
   @Roles('Faculty')
-  @Get('faculty')
   facultyOnly() {
     return {
       message: 'Welcome Faculty!',

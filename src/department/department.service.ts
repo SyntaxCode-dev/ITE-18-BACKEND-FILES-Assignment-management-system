@@ -14,20 +14,17 @@ export class DepartmentService {
   constructor(private prisma: PrismaService) {}
 
   async create(dto: CreateDepartmentDto) {
-    try {
-      return await this.prisma.department.create({
-        data: dto,
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('Department already exists');
-      }
-      throw error;
-    }
-  }
+  return this.prisma.department.upsert({
+    where: {
+      departmentName: dto.departmentName,
+    },
+    update: {},
+    create: {
+      departmentName: dto.departmentName,
+      description: dto.description,
+    },
+  });
+}
 
   async findAll() {
     return this.prisma.department.findMany();
