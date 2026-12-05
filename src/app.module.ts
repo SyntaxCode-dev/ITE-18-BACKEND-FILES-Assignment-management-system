@@ -6,6 +6,17 @@ import { AuthModule } from './auth/auth.module.js';
 import { DepartmentModule } from './department/department.module.js';
 import { StudentModule } from './student/student.module.js';
 import { FacultyModule } from './faculty/faculty.module.js';
+import { CourseController } from './course/course.controller.js';
+import { CourseService } from './course/course.service.js';
+import { CourseModule } from './course/course.module.js';
+
+import { AssignmentController } from './assignment/assignment.controller.js';
+import { AssignmentService } from './assignment/assignment.service.js';
+import { AssignmentModule } from './assignment/assignment.module.js';
+import { EnrollmentController } from './enrollment/enrollment.controller.js';
+import { EnrollmentService } from './enrollment/enrollment.service.js';
+import { EnrollmentModule } from './enrollment/enrollment.module.js';
+
 
 @Module({
   imports: [
@@ -17,7 +28,11 @@ import { FacultyModule } from './faculty/faculty.module.js';
     DepartmentModule,
     StudentModule,
     FacultyModule,
+    CourseModule,
+    AssignmentModule,
+    EnrollmentModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController,CourseController, AssignmentController, EnrollmentController ],
+  providers: [AssignmentService, CourseService, EnrollmentService],
 })
 export class AppModule {}

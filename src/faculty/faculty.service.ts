@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   ConflictException,
@@ -8,16 +9,14 @@ import * as bcrypt from 'bcrypt';
 
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateFacultyDto } from './dto/create-faculty.dto.js';
-
-
+import { UpdateFacultyDto } from './dto/update-faculty.dto.js';
 
 @Injectable()
 export class FacultyService {
   constructor(private prisma: PrismaService) {}
 
-  // Admin: Create Faculty account
+  // Admin: Create Faculty account and profile
   async create(dto: CreateFacultyDto) {
-    // Check if email is already registered
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -26,7 +25,6 @@ export class FacultyService {
       throw new ConflictException('Email is already registered.');
     }
 
-    // Check if department exists
     const department = await this.prisma.department.findUnique({
       where: { departmentId: dto.departmentId },
     });
@@ -35,10 +33,8 @@ export class FacultyService {
       throw new NotFoundException('Department not found.');
     }
 
-    // Hash the password
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
-    // Create User and Faculty records together
     const faculty = await this.prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
@@ -65,39 +61,72 @@ export class FacultyService {
     });
 
     return faculty;
+  }
 
+  // Faculty: View own profile
+  async findMyProfile(userId: number) {
+    const faculty = await this.prisma.faculty.findUnique({
+      where: { userId },
+      include: {
+        department: true,
+      },
+    });
 
+    if (!faculty) {
+      throw new NotFoundException('Faculty profile not found.');
+    }
 
-    
+    return faculty;
+  }
+
+  // Faculty: Update own profile
+  async updateMyProfile(userId: number, dto: UpdateFacultyDto) {
+    const faculty = await this.prisma.faculty.findUnique({
+      where: { userId },
+    });
+
+    if (!faculty) {
+      throw new NotFoundException('Faculty profile not found.');
+    }
+
+    if (dto.departmentId !== undefined) {
+      const department = await this.prisma.department.findUnique({
+        where: { departmentId: dto.departmentId },
+      });
+
+      if (!department) {
+        throw new NotFoundException('Department not found.');
+      }
+    }
+
+    return this.prisma.faculty.update({
+      where: { userId },
+      data: dto,
+      include: {
+        department: true,
+      },
+    });
   }
 
   // Admin: View all Faculty members
- async findAll() {
-  return this.prisma.faculty.findMany({
-    include: {
-      department: true,
-    },
-    orderBy: {
-      name: 'asc',
-    },
-  });
-}
-
-// Admin: View one Faculty member
-async findOne(facultyId: number) {
-  const faculty = await this.prisma.faculty.findUnique({
-    where: { facultyId },
-    include: {
-      department: true,
-    },
-  });
-
-  if (!faculty) {
-    throw new NotFoundException('Faculty not found.');
+  async findAll() {
+    return this.prisma.faculty.findMany({
+      include: { department: true },
+      orderBy: { facultyId: 'asc' },
+    });
   }
 
-  return faculty;
-}
+  // Admin: View one Faculty member
+  async findOne(facultyId: number) {
+    const faculty = await this.prisma.faculty.findUnique({
+      where: { facultyId },
+      include: { department: true },
+    });
 
+    if (!faculty) {
+      throw new NotFoundException('Faculty not found.');
+    }
 
+    return faculty;
+  }
 }
