@@ -1,183 +1,133 @@
-
 import {
   Controller,
   Get,
   Post,
   Patch,
   Delete,
-  Body,
   Param,
+  ParseIntPipe,
+  Body,
   Req,
   UseGuards,
-  ParseIntPipe,
 } from '@nestjs/common';
 
-import type { Request } from 'express';
-
-import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
-import { RolesGuard } from '../auth/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Request } from 'express';
 
 import { RubricPerformanceLevelService } from './rubric-performance-level.service.js';
 
 import { CreatePerformanceLevelDto } from './dto/create-performance-level.dto.js';
 import { UpdatePerformanceLevelDto } from './dto/update-performance-level.dto.js';
 
-interface AuthenticatedRequest extends Request {
-  user: {
-    userId: number;
-    email: string;
-    role: string;
-  };
-}
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
 
-@Controller()
+@Controller('courses/:courseId/performance-levels')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class RubricPerformanceLevelController {
   constructor(
-    private readonly performanceLevelService: RubricPerformanceLevelService,
+    private readonly rubricPerformanceLevelService: RubricPerformanceLevelService,
   ) {}
 
-  // Create default performance levels
-  @Post(
-    'assignments/:assignmentId/rubric-categories/:categoryId/rubrics/:rubricId/performance-levels/defaults',
-  )
+  // Faculty: create default performance levels for their own course.
+  @Post('defaults')
   @Roles('Faculty')
   createDefaults(
-    @Req() req: AuthenticatedRequest,
-    @Param('assignmentId', ParseIntPipe) assignmentId: number,
-    @Param('categoryId', ParseIntPipe) categoryId: number,
-    @Param('rubricId', ParseIntPipe) rubricId: number,
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Req() req: Request & { user: { userId: number } },
   ) {
-    return this.performanceLevelService.createDefaults(
+    return this.rubricPerformanceLevelService.createDefaults(
+      courseId,
       req.user.userId,
-      assignmentId,
-      categoryId,
-      rubricId,
     );
   }
 
-  // Create a custom performance level
-  @Post(
-    'assignments/:assignmentId/rubric-categories/:categoryId/rubrics/:rubricId/performance-levels',
-  )
+  // Faculty: create a custom performance level.
+  @Post()
   @Roles('Faculty')
   create(
-    @Req() req: AuthenticatedRequest,
-    @Param('assignmentId', ParseIntPipe) assignmentId: number,
-    @Param('categoryId', ParseIntPipe) categoryId: number,
-    @Param('rubricId', ParseIntPipe) rubricId: number,
+    @Param('courseId', ParseIntPipe) courseId: number,
     @Body() dto: CreatePerformanceLevelDto,
+    @Req() req: Request & { user: { userId: number } },
   ) {
-    return this.performanceLevelService.create(
-      req.user.userId,
-      assignmentId,
-      categoryId,
-      rubricId,
+    return this.rubricPerformanceLevelService.create(
+      courseId,
       dto,
+      req.user.userId,
     );
   }
 
-  // View all performance levels
-  @Get(
-    'assignments/:assignmentId/rubric-categories/:categoryId/rubrics/:rubricId/performance-levels',
-  )
+  // Faculty and actively enrolled Students: view all levels.
+  @Get()
   @Roles('Faculty', 'Student')
   findAll(
-    @Req() req: AuthenticatedRequest,
-    @Param('assignmentId', ParseIntPipe) assignmentId: number,
-    @Param('categoryId', ParseIntPipe) categoryId: number,
-    @Param('rubricId', ParseIntPipe) rubricId: number,
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Req()
+    req: Request & {
+      user: {
+        userId: number;
+        role: string;
+      };
+    },
   ) {
-    if (req.user.role === 'Faculty') {
-      return this.performanceLevelService.findAllForFaculty(
-        req.user.userId,
-        assignmentId,
-        categoryId,
-        rubricId,
-      );
-    }
-
-    return this.performanceLevelService.findAllForStudent(
+    return this.rubricPerformanceLevelService.findAll(
+      courseId,
       req.user.userId,
-      assignmentId,
-      categoryId,
-      rubricId,
+      req.user.role,
     );
   }
 
-  // View one performance level
-  @Get(
-    'assignments/:assignmentId/rubric-categories/:categoryId/rubrics/:rubricId/performance-levels/:levelId',
-  )
+  // Faculty and actively enrolled Students: view one level.
+  @Get(':levelId')
   @Roles('Faculty', 'Student')
   findOne(
-    @Req() req: AuthenticatedRequest,
-    @Param('assignmentId', ParseIntPipe) assignmentId: number,
-    @Param('categoryId', ParseIntPipe) categoryId: number,
-    @Param('rubricId', ParseIntPipe) rubricId: number,
+    @Param('courseId', ParseIntPipe) courseId: number,
     @Param('levelId', ParseIntPipe) levelId: number,
+    @Req()
+    req: Request & {
+      user: {
+        userId: number;
+        role: string;
+      };
+    },
   ) {
-    if (req.user.role === 'Faculty') {
-      return this.performanceLevelService.findOneForFaculty(
-        req.user.userId,
-        assignmentId,
-        categoryId,
-        rubricId,
-        levelId,
-      );
-    }
-
-    return this.performanceLevelService.findOneForStudent(
-      req.user.userId,
-      assignmentId,
-      categoryId,
-      rubricId,
+    return this.rubricPerformanceLevelService.findOne(
+      courseId,
       levelId,
+      req.user.userId,
+      req.user.role,
     );
   }
 
-  // Update performance level
-  @Patch(
-    'assignments/:assignmentId/rubric-categories/:categoryId/rubrics/:rubricId/performance-levels/:levelId',
-  )
+  // Faculty: update a level in their own course.
+  @Patch(':levelId')
   @Roles('Faculty')
   update(
-    @Req() req: AuthenticatedRequest,
-    @Param('assignmentId', ParseIntPipe) assignmentId: number,
-    @Param('categoryId', ParseIntPipe) categoryId: number,
-    @Param('rubricId', ParseIntPipe) rubricId: number,
+    @Param('courseId', ParseIntPipe) courseId: number,
     @Param('levelId', ParseIntPipe) levelId: number,
     @Body() dto: UpdatePerformanceLevelDto,
+    @Req() req: Request & { user: { userId: number } },
   ) {
-    return this.performanceLevelService.update(
-      req.user.userId,
-      assignmentId,
-      categoryId,
-      rubricId,
+    return this.rubricPerformanceLevelService.update(
+      courseId,
       levelId,
       dto,
+      req.user.userId,
     );
   }
 
-  // Delete performance level
-  @Delete(
-    'assignments/:assignmentId/rubric-categories/:categoryId/rubrics/:rubricId/performance-levels/:levelId',
-  )
+  // Faculty: delete a level in their own course.
+  @Delete(':levelId')
   @Roles('Faculty')
   remove(
-    @Req() req: AuthenticatedRequest,
-    @Param('assignmentId', ParseIntPipe) assignmentId: number,
-    @Param('categoryId', ParseIntPipe) categoryId: number,
-    @Param('rubricId', ParseIntPipe) rubricId: number,
+    @Param('courseId', ParseIntPipe) courseId: number,
     @Param('levelId', ParseIntPipe) levelId: number,
+    @Req() req: Request & { user: { userId: number } },
   ) {
-    return this.performanceLevelService.remove(
-      req.user.userId,
-      assignmentId,
-      categoryId,
-      rubricId,
+    return this.rubricPerformanceLevelService.remove(
+      courseId,
       levelId,
+      req.user.userId,
     );
   }
 }

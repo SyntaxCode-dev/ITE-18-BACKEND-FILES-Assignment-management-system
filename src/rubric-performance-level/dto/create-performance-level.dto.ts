@@ -1,18 +1,16 @@
-
 import {
-  IsNotEmpty,
   IsNumber,
-  IsOptional,
   IsString,
-  Max,
+  IsNotEmpty,
   MaxLength,
   Min,
+  Max,
 } from 'class-validator';
 
 export class CreatePerformanceLevelDto {
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(50)
   levelName: string;
 
   @IsNumber({ maxDecimalPlaces: 2 })
@@ -25,7 +23,7 @@ export class CreatePerformanceLevelDto {
   @Max(100)
   maximumPercentage: number;
 
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   description: string;
 }

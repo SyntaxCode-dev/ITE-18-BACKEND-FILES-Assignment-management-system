@@ -397,18 +397,14 @@ export class RubricService {
 
     await this.checkRubricPath(assignmentId, categoryId, id);
 
-    const performanceLevelCount =
-      await this.prisma.rubricPerformanceLevel.count({
-        where: { rubricId: id },
-      });
-
+    // Check if the rubric is already used in grading records
     const rubricScoreCount = await this.prisma.rubricScore.count({
       where: { rubricId: id },
     });
 
-    if (performanceLevelCount > 0 || rubricScoreCount > 0) {
+    if (rubricScoreCount > 0) {
       throw new BadRequestException(
-        'Cannot delete this rubric because it already has performance levels or grading scores.',
+        'Cannot delete this rubric because it is already used in grading records.',
       );
     }
 

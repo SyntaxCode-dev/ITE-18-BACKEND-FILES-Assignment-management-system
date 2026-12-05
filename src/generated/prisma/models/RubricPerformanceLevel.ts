@@ -28,21 +28,21 @@ export type AggregateRubricPerformanceLevel = {
 
 export type RubricPerformanceLevelAvgAggregateOutputType = {
   performanceLevelId: number | null
-  rubricId: number | null
+  courseId: number | null
   minimumPercentage: runtime.Decimal | null
   maximumPercentage: runtime.Decimal | null
 }
 
 export type RubricPerformanceLevelSumAggregateOutputType = {
   performanceLevelId: number | null
-  rubricId: number | null
+  courseId: number | null
   minimumPercentage: runtime.Decimal | null
   maximumPercentage: runtime.Decimal | null
 }
 
 export type RubricPerformanceLevelMinAggregateOutputType = {
   performanceLevelId: number | null
-  rubricId: number | null
+  courseId: number | null
   levelName: string | null
   minimumPercentage: runtime.Decimal | null
   maximumPercentage: runtime.Decimal | null
@@ -51,7 +51,7 @@ export type RubricPerformanceLevelMinAggregateOutputType = {
 
 export type RubricPerformanceLevelMaxAggregateOutputType = {
   performanceLevelId: number | null
-  rubricId: number | null
+  courseId: number | null
   levelName: string | null
   minimumPercentage: runtime.Decimal | null
   maximumPercentage: runtime.Decimal | null
@@ -60,7 +60,7 @@ export type RubricPerformanceLevelMaxAggregateOutputType = {
 
 export type RubricPerformanceLevelCountAggregateOutputType = {
   performanceLevelId: number
-  rubricId: number
+  courseId: number
   levelName: number
   minimumPercentage: number
   maximumPercentage: number
@@ -71,21 +71,21 @@ export type RubricPerformanceLevelCountAggregateOutputType = {
 
 export type RubricPerformanceLevelAvgAggregateInputType = {
   performanceLevelId?: true
-  rubricId?: true
+  courseId?: true
   minimumPercentage?: true
   maximumPercentage?: true
 }
 
 export type RubricPerformanceLevelSumAggregateInputType = {
   performanceLevelId?: true
-  rubricId?: true
+  courseId?: true
   minimumPercentage?: true
   maximumPercentage?: true
 }
 
 export type RubricPerformanceLevelMinAggregateInputType = {
   performanceLevelId?: true
-  rubricId?: true
+  courseId?: true
   levelName?: true
   minimumPercentage?: true
   maximumPercentage?: true
@@ -94,7 +94,7 @@ export type RubricPerformanceLevelMinAggregateInputType = {
 
 export type RubricPerformanceLevelMaxAggregateInputType = {
   performanceLevelId?: true
-  rubricId?: true
+  courseId?: true
   levelName?: true
   minimumPercentage?: true
   maximumPercentage?: true
@@ -103,7 +103,7 @@ export type RubricPerformanceLevelMaxAggregateInputType = {
 
 export type RubricPerformanceLevelCountAggregateInputType = {
   performanceLevelId?: true
-  rubricId?: true
+  courseId?: true
   levelName?: true
   minimumPercentage?: true
   maximumPercentage?: true
@@ -199,7 +199,7 @@ export type RubricPerformanceLevelGroupByArgs<ExtArgs extends runtime.Types.Exte
 
 export type RubricPerformanceLevelGroupByOutputType = {
   performanceLevelId: number
-  rubricId: number
+  courseId: number
   levelName: string
   minimumPercentage: runtime.Decimal
   maximumPercentage: runtime.Decimal
@@ -231,44 +231,44 @@ export type RubricPerformanceLevelWhereInput = {
   OR?: Prisma.RubricPerformanceLevelWhereInput[]
   NOT?: Prisma.RubricPerformanceLevelWhereInput | Prisma.RubricPerformanceLevelWhereInput[]
   performanceLevelId?: Prisma.IntFilter<"RubricPerformanceLevel"> | number
-  rubricId?: Prisma.IntFilter<"RubricPerformanceLevel"> | number
+  courseId?: Prisma.IntFilter<"RubricPerformanceLevel"> | number
   levelName?: Prisma.StringFilter<"RubricPerformanceLevel"> | string
   minimumPercentage?: Prisma.DecimalFilter<"RubricPerformanceLevel"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFilter<"RubricPerformanceLevel"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFilter<"RubricPerformanceLevel"> | string
-  rubric?: Prisma.XOR<Prisma.RubricScalarRelationFilter, Prisma.RubricWhereInput>
+  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   rubricScores?: Prisma.RubricScoreListRelationFilter
 }
 
 export type RubricPerformanceLevelOrderByWithRelationInput = {
   performanceLevelId?: Prisma.SortOrder
-  rubricId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
   levelName?: Prisma.SortOrder
   minimumPercentage?: Prisma.SortOrder
   maximumPercentage?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  rubric?: Prisma.RubricOrderByWithRelationInput
+  course?: Prisma.CourseOrderByWithRelationInput
   rubricScores?: Prisma.RubricScoreOrderByRelationAggregateInput
 }
 
 export type RubricPerformanceLevelWhereUniqueInput = Prisma.AtLeast<{
   performanceLevelId?: number
-  rubricId_levelName?: Prisma.RubricPerformanceLevelRubricIdLevelNameCompoundUniqueInput
+  courseId_levelName?: Prisma.RubricPerformanceLevelCourseIdLevelNameCompoundUniqueInput
   AND?: Prisma.RubricPerformanceLevelWhereInput | Prisma.RubricPerformanceLevelWhereInput[]
   OR?: Prisma.RubricPerformanceLevelWhereInput[]
   NOT?: Prisma.RubricPerformanceLevelWhereInput | Prisma.RubricPerformanceLevelWhereInput[]
-  rubricId?: Prisma.IntFilter<"RubricPerformanceLevel"> | number
+  courseId?: Prisma.IntFilter<"RubricPerformanceLevel"> | number
   levelName?: Prisma.StringFilter<"RubricPerformanceLevel"> | string
   minimumPercentage?: Prisma.DecimalFilter<"RubricPerformanceLevel"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFilter<"RubricPerformanceLevel"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFilter<"RubricPerformanceLevel"> | string
-  rubric?: Prisma.XOR<Prisma.RubricScalarRelationFilter, Prisma.RubricWhereInput>
+  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   rubricScores?: Prisma.RubricScoreListRelationFilter
-}, "performanceLevelId" | "rubricId_levelName">
+}, "performanceLevelId" | "courseId_levelName">
 
 export type RubricPerformanceLevelOrderByWithAggregationInput = {
   performanceLevelId?: Prisma.SortOrder
-  rubricId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
   levelName?: Prisma.SortOrder
   minimumPercentage?: Prisma.SortOrder
   maximumPercentage?: Prisma.SortOrder
@@ -285,7 +285,7 @@ export type RubricPerformanceLevelScalarWhereWithAggregatesInput = {
   OR?: Prisma.RubricPerformanceLevelScalarWhereWithAggregatesInput[]
   NOT?: Prisma.RubricPerformanceLevelScalarWhereWithAggregatesInput | Prisma.RubricPerformanceLevelScalarWhereWithAggregatesInput[]
   performanceLevelId?: Prisma.IntWithAggregatesFilter<"RubricPerformanceLevel"> | number
-  rubricId?: Prisma.IntWithAggregatesFilter<"RubricPerformanceLevel"> | number
+  courseId?: Prisma.IntWithAggregatesFilter<"RubricPerformanceLevel"> | number
   levelName?: Prisma.StringWithAggregatesFilter<"RubricPerformanceLevel"> | string
   minimumPercentage?: Prisma.DecimalWithAggregatesFilter<"RubricPerformanceLevel"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalWithAggregatesFilter<"RubricPerformanceLevel"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -297,13 +297,13 @@ export type RubricPerformanceLevelCreateInput = {
   minimumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
-  rubric: Prisma.RubricCreateNestedOneWithoutPerformanceLevelsInput
+  course: Prisma.CourseCreateNestedOneWithoutPerformanceLevelsInput
   rubricScores?: Prisma.RubricScoreCreateNestedManyWithoutPerformanceLevelInput
 }
 
 export type RubricPerformanceLevelUncheckedCreateInput = {
   performanceLevelId?: number
-  rubricId: number
+  courseId: number
   levelName: string
   minimumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -316,13 +316,13 @@ export type RubricPerformanceLevelUpdateInput = {
   minimumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  rubric?: Prisma.RubricUpdateOneRequiredWithoutPerformanceLevelsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutPerformanceLevelsNestedInput
   rubricScores?: Prisma.RubricScoreUpdateManyWithoutPerformanceLevelNestedInput
 }
 
 export type RubricPerformanceLevelUncheckedUpdateInput = {
   performanceLevelId?: Prisma.IntFieldUpdateOperationsInput | number
-  rubricId?: Prisma.IntFieldUpdateOperationsInput | number
+  courseId?: Prisma.IntFieldUpdateOperationsInput | number
   levelName?: Prisma.StringFieldUpdateOperationsInput | string
   minimumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -332,7 +332,7 @@ export type RubricPerformanceLevelUncheckedUpdateInput = {
 
 export type RubricPerformanceLevelCreateManyInput = {
   performanceLevelId?: number
-  rubricId: number
+  courseId: number
   levelName: string
   minimumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -348,7 +348,7 @@ export type RubricPerformanceLevelUpdateManyMutationInput = {
 
 export type RubricPerformanceLevelUncheckedUpdateManyInput = {
   performanceLevelId?: Prisma.IntFieldUpdateOperationsInput | number
-  rubricId?: Prisma.IntFieldUpdateOperationsInput | number
+  courseId?: Prisma.IntFieldUpdateOperationsInput | number
   levelName?: Prisma.StringFieldUpdateOperationsInput | string
   minimumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -365,14 +365,14 @@ export type RubricPerformanceLevelOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type RubricPerformanceLevelRubricIdLevelNameCompoundUniqueInput = {
-  rubricId: number
+export type RubricPerformanceLevelCourseIdLevelNameCompoundUniqueInput = {
+  courseId: number
   levelName: string
 }
 
 export type RubricPerformanceLevelCountOrderByAggregateInput = {
   performanceLevelId?: Prisma.SortOrder
-  rubricId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
   levelName?: Prisma.SortOrder
   minimumPercentage?: Prisma.SortOrder
   maximumPercentage?: Prisma.SortOrder
@@ -381,14 +381,14 @@ export type RubricPerformanceLevelCountOrderByAggregateInput = {
 
 export type RubricPerformanceLevelAvgOrderByAggregateInput = {
   performanceLevelId?: Prisma.SortOrder
-  rubricId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
   minimumPercentage?: Prisma.SortOrder
   maximumPercentage?: Prisma.SortOrder
 }
 
 export type RubricPerformanceLevelMaxOrderByAggregateInput = {
   performanceLevelId?: Prisma.SortOrder
-  rubricId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
   levelName?: Prisma.SortOrder
   minimumPercentage?: Prisma.SortOrder
   maximumPercentage?: Prisma.SortOrder
@@ -397,7 +397,7 @@ export type RubricPerformanceLevelMaxOrderByAggregateInput = {
 
 export type RubricPerformanceLevelMinOrderByAggregateInput = {
   performanceLevelId?: Prisma.SortOrder
-  rubricId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
   levelName?: Prisma.SortOrder
   minimumPercentage?: Prisma.SortOrder
   maximumPercentage?: Prisma.SortOrder
@@ -406,7 +406,7 @@ export type RubricPerformanceLevelMinOrderByAggregateInput = {
 
 export type RubricPerformanceLevelSumOrderByAggregateInput = {
   performanceLevelId?: Prisma.SortOrder
-  rubricId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
   minimumPercentage?: Prisma.SortOrder
   maximumPercentage?: Prisma.SortOrder
 }
@@ -416,45 +416,45 @@ export type RubricPerformanceLevelScalarRelationFilter = {
   isNot?: Prisma.RubricPerformanceLevelWhereInput
 }
 
-export type RubricPerformanceLevelCreateNestedManyWithoutRubricInput = {
-  create?: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutRubricInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput> | Prisma.RubricPerformanceLevelCreateWithoutRubricInput[] | Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput[]
-  connectOrCreate?: Prisma.RubricPerformanceLevelCreateOrConnectWithoutRubricInput | Prisma.RubricPerformanceLevelCreateOrConnectWithoutRubricInput[]
-  createMany?: Prisma.RubricPerformanceLevelCreateManyRubricInputEnvelope
+export type RubricPerformanceLevelCreateNestedManyWithoutCourseInput = {
+  create?: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutCourseInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput> | Prisma.RubricPerformanceLevelCreateWithoutCourseInput[] | Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.RubricPerformanceLevelCreateOrConnectWithoutCourseInput | Prisma.RubricPerformanceLevelCreateOrConnectWithoutCourseInput[]
+  createMany?: Prisma.RubricPerformanceLevelCreateManyCourseInputEnvelope
   connect?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
 }
 
-export type RubricPerformanceLevelUncheckedCreateNestedManyWithoutRubricInput = {
-  create?: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutRubricInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput> | Prisma.RubricPerformanceLevelCreateWithoutRubricInput[] | Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput[]
-  connectOrCreate?: Prisma.RubricPerformanceLevelCreateOrConnectWithoutRubricInput | Prisma.RubricPerformanceLevelCreateOrConnectWithoutRubricInput[]
-  createMany?: Prisma.RubricPerformanceLevelCreateManyRubricInputEnvelope
+export type RubricPerformanceLevelUncheckedCreateNestedManyWithoutCourseInput = {
+  create?: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutCourseInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput> | Prisma.RubricPerformanceLevelCreateWithoutCourseInput[] | Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.RubricPerformanceLevelCreateOrConnectWithoutCourseInput | Prisma.RubricPerformanceLevelCreateOrConnectWithoutCourseInput[]
+  createMany?: Prisma.RubricPerformanceLevelCreateManyCourseInputEnvelope
   connect?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
 }
 
-export type RubricPerformanceLevelUpdateManyWithoutRubricNestedInput = {
-  create?: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutRubricInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput> | Prisma.RubricPerformanceLevelCreateWithoutRubricInput[] | Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput[]
-  connectOrCreate?: Prisma.RubricPerformanceLevelCreateOrConnectWithoutRubricInput | Prisma.RubricPerformanceLevelCreateOrConnectWithoutRubricInput[]
-  upsert?: Prisma.RubricPerformanceLevelUpsertWithWhereUniqueWithoutRubricInput | Prisma.RubricPerformanceLevelUpsertWithWhereUniqueWithoutRubricInput[]
-  createMany?: Prisma.RubricPerformanceLevelCreateManyRubricInputEnvelope
+export type RubricPerformanceLevelUpdateManyWithoutCourseNestedInput = {
+  create?: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutCourseInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput> | Prisma.RubricPerformanceLevelCreateWithoutCourseInput[] | Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.RubricPerformanceLevelCreateOrConnectWithoutCourseInput | Prisma.RubricPerformanceLevelCreateOrConnectWithoutCourseInput[]
+  upsert?: Prisma.RubricPerformanceLevelUpsertWithWhereUniqueWithoutCourseInput | Prisma.RubricPerformanceLevelUpsertWithWhereUniqueWithoutCourseInput[]
+  createMany?: Prisma.RubricPerformanceLevelCreateManyCourseInputEnvelope
   set?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
   disconnect?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
   delete?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
   connect?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
-  update?: Prisma.RubricPerformanceLevelUpdateWithWhereUniqueWithoutRubricInput | Prisma.RubricPerformanceLevelUpdateWithWhereUniqueWithoutRubricInput[]
-  updateMany?: Prisma.RubricPerformanceLevelUpdateManyWithWhereWithoutRubricInput | Prisma.RubricPerformanceLevelUpdateManyWithWhereWithoutRubricInput[]
+  update?: Prisma.RubricPerformanceLevelUpdateWithWhereUniqueWithoutCourseInput | Prisma.RubricPerformanceLevelUpdateWithWhereUniqueWithoutCourseInput[]
+  updateMany?: Prisma.RubricPerformanceLevelUpdateManyWithWhereWithoutCourseInput | Prisma.RubricPerformanceLevelUpdateManyWithWhereWithoutCourseInput[]
   deleteMany?: Prisma.RubricPerformanceLevelScalarWhereInput | Prisma.RubricPerformanceLevelScalarWhereInput[]
 }
 
-export type RubricPerformanceLevelUncheckedUpdateManyWithoutRubricNestedInput = {
-  create?: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutRubricInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput> | Prisma.RubricPerformanceLevelCreateWithoutRubricInput[] | Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput[]
-  connectOrCreate?: Prisma.RubricPerformanceLevelCreateOrConnectWithoutRubricInput | Prisma.RubricPerformanceLevelCreateOrConnectWithoutRubricInput[]
-  upsert?: Prisma.RubricPerformanceLevelUpsertWithWhereUniqueWithoutRubricInput | Prisma.RubricPerformanceLevelUpsertWithWhereUniqueWithoutRubricInput[]
-  createMany?: Prisma.RubricPerformanceLevelCreateManyRubricInputEnvelope
+export type RubricPerformanceLevelUncheckedUpdateManyWithoutCourseNestedInput = {
+  create?: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutCourseInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput> | Prisma.RubricPerformanceLevelCreateWithoutCourseInput[] | Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.RubricPerformanceLevelCreateOrConnectWithoutCourseInput | Prisma.RubricPerformanceLevelCreateOrConnectWithoutCourseInput[]
+  upsert?: Prisma.RubricPerformanceLevelUpsertWithWhereUniqueWithoutCourseInput | Prisma.RubricPerformanceLevelUpsertWithWhereUniqueWithoutCourseInput[]
+  createMany?: Prisma.RubricPerformanceLevelCreateManyCourseInputEnvelope
   set?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
   disconnect?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
   delete?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
   connect?: Prisma.RubricPerformanceLevelWhereUniqueInput | Prisma.RubricPerformanceLevelWhereUniqueInput[]
-  update?: Prisma.RubricPerformanceLevelUpdateWithWhereUniqueWithoutRubricInput | Prisma.RubricPerformanceLevelUpdateWithWhereUniqueWithoutRubricInput[]
-  updateMany?: Prisma.RubricPerformanceLevelUpdateManyWithWhereWithoutRubricInput | Prisma.RubricPerformanceLevelUpdateManyWithWhereWithoutRubricInput[]
+  update?: Prisma.RubricPerformanceLevelUpdateWithWhereUniqueWithoutCourseInput | Prisma.RubricPerformanceLevelUpdateWithWhereUniqueWithoutCourseInput[]
+  updateMany?: Prisma.RubricPerformanceLevelUpdateManyWithWhereWithoutCourseInput | Prisma.RubricPerformanceLevelUpdateManyWithWhereWithoutCourseInput[]
   deleteMany?: Prisma.RubricPerformanceLevelScalarWhereInput | Prisma.RubricPerformanceLevelScalarWhereInput[]
 }
 
@@ -472,7 +472,7 @@ export type RubricPerformanceLevelUpdateOneRequiredWithoutRubricScoresNestedInpu
   update?: Prisma.XOR<Prisma.XOR<Prisma.RubricPerformanceLevelUpdateToOneWithWhereWithoutRubricScoresInput, Prisma.RubricPerformanceLevelUpdateWithoutRubricScoresInput>, Prisma.RubricPerformanceLevelUncheckedUpdateWithoutRubricScoresInput>
 }
 
-export type RubricPerformanceLevelCreateWithoutRubricInput = {
+export type RubricPerformanceLevelCreateWithoutCourseInput = {
   levelName: string
   minimumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -480,7 +480,7 @@ export type RubricPerformanceLevelCreateWithoutRubricInput = {
   rubricScores?: Prisma.RubricScoreCreateNestedManyWithoutPerformanceLevelInput
 }
 
-export type RubricPerformanceLevelUncheckedCreateWithoutRubricInput = {
+export type RubricPerformanceLevelUncheckedCreateWithoutCourseInput = {
   performanceLevelId?: number
   levelName: string
   minimumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -489,30 +489,30 @@ export type RubricPerformanceLevelUncheckedCreateWithoutRubricInput = {
   rubricScores?: Prisma.RubricScoreUncheckedCreateNestedManyWithoutPerformanceLevelInput
 }
 
-export type RubricPerformanceLevelCreateOrConnectWithoutRubricInput = {
+export type RubricPerformanceLevelCreateOrConnectWithoutCourseInput = {
   where: Prisma.RubricPerformanceLevelWhereUniqueInput
-  create: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutRubricInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput>
+  create: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutCourseInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput>
 }
 
-export type RubricPerformanceLevelCreateManyRubricInputEnvelope = {
-  data: Prisma.RubricPerformanceLevelCreateManyRubricInput | Prisma.RubricPerformanceLevelCreateManyRubricInput[]
+export type RubricPerformanceLevelCreateManyCourseInputEnvelope = {
+  data: Prisma.RubricPerformanceLevelCreateManyCourseInput | Prisma.RubricPerformanceLevelCreateManyCourseInput[]
   skipDuplicates?: boolean
 }
 
-export type RubricPerformanceLevelUpsertWithWhereUniqueWithoutRubricInput = {
+export type RubricPerformanceLevelUpsertWithWhereUniqueWithoutCourseInput = {
   where: Prisma.RubricPerformanceLevelWhereUniqueInput
-  update: Prisma.XOR<Prisma.RubricPerformanceLevelUpdateWithoutRubricInput, Prisma.RubricPerformanceLevelUncheckedUpdateWithoutRubricInput>
-  create: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutRubricInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutRubricInput>
+  update: Prisma.XOR<Prisma.RubricPerformanceLevelUpdateWithoutCourseInput, Prisma.RubricPerformanceLevelUncheckedUpdateWithoutCourseInput>
+  create: Prisma.XOR<Prisma.RubricPerformanceLevelCreateWithoutCourseInput, Prisma.RubricPerformanceLevelUncheckedCreateWithoutCourseInput>
 }
 
-export type RubricPerformanceLevelUpdateWithWhereUniqueWithoutRubricInput = {
+export type RubricPerformanceLevelUpdateWithWhereUniqueWithoutCourseInput = {
   where: Prisma.RubricPerformanceLevelWhereUniqueInput
-  data: Prisma.XOR<Prisma.RubricPerformanceLevelUpdateWithoutRubricInput, Prisma.RubricPerformanceLevelUncheckedUpdateWithoutRubricInput>
+  data: Prisma.XOR<Prisma.RubricPerformanceLevelUpdateWithoutCourseInput, Prisma.RubricPerformanceLevelUncheckedUpdateWithoutCourseInput>
 }
 
-export type RubricPerformanceLevelUpdateManyWithWhereWithoutRubricInput = {
+export type RubricPerformanceLevelUpdateManyWithWhereWithoutCourseInput = {
   where: Prisma.RubricPerformanceLevelScalarWhereInput
-  data: Prisma.XOR<Prisma.RubricPerformanceLevelUpdateManyMutationInput, Prisma.RubricPerformanceLevelUncheckedUpdateManyWithoutRubricInput>
+  data: Prisma.XOR<Prisma.RubricPerformanceLevelUpdateManyMutationInput, Prisma.RubricPerformanceLevelUncheckedUpdateManyWithoutCourseInput>
 }
 
 export type RubricPerformanceLevelScalarWhereInput = {
@@ -520,7 +520,7 @@ export type RubricPerformanceLevelScalarWhereInput = {
   OR?: Prisma.RubricPerformanceLevelScalarWhereInput[]
   NOT?: Prisma.RubricPerformanceLevelScalarWhereInput | Prisma.RubricPerformanceLevelScalarWhereInput[]
   performanceLevelId?: Prisma.IntFilter<"RubricPerformanceLevel"> | number
-  rubricId?: Prisma.IntFilter<"RubricPerformanceLevel"> | number
+  courseId?: Prisma.IntFilter<"RubricPerformanceLevel"> | number
   levelName?: Prisma.StringFilter<"RubricPerformanceLevel"> | string
   minimumPercentage?: Prisma.DecimalFilter<"RubricPerformanceLevel"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFilter<"RubricPerformanceLevel"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -532,12 +532,12 @@ export type RubricPerformanceLevelCreateWithoutRubricScoresInput = {
   minimumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   description: string
-  rubric: Prisma.RubricCreateNestedOneWithoutPerformanceLevelsInput
+  course: Prisma.CourseCreateNestedOneWithoutPerformanceLevelsInput
 }
 
 export type RubricPerformanceLevelUncheckedCreateWithoutRubricScoresInput = {
   performanceLevelId?: number
-  rubricId: number
+  courseId: number
   levelName: string
   minimumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -565,19 +565,19 @@ export type RubricPerformanceLevelUpdateWithoutRubricScoresInput = {
   minimumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
-  rubric?: Prisma.RubricUpdateOneRequiredWithoutPerformanceLevelsNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutPerformanceLevelsNestedInput
 }
 
 export type RubricPerformanceLevelUncheckedUpdateWithoutRubricScoresInput = {
   performanceLevelId?: Prisma.IntFieldUpdateOperationsInput | number
-  rubricId?: Prisma.IntFieldUpdateOperationsInput | number
+  courseId?: Prisma.IntFieldUpdateOperationsInput | number
   levelName?: Prisma.StringFieldUpdateOperationsInput | string
   minimumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
-export type RubricPerformanceLevelCreateManyRubricInput = {
+export type RubricPerformanceLevelCreateManyCourseInput = {
   performanceLevelId?: number
   levelName: string
   minimumPercentage: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -585,7 +585,7 @@ export type RubricPerformanceLevelCreateManyRubricInput = {
   description: string
 }
 
-export type RubricPerformanceLevelUpdateWithoutRubricInput = {
+export type RubricPerformanceLevelUpdateWithoutCourseInput = {
   levelName?: Prisma.StringFieldUpdateOperationsInput | string
   minimumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   maximumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -593,7 +593,7 @@ export type RubricPerformanceLevelUpdateWithoutRubricInput = {
   rubricScores?: Prisma.RubricScoreUpdateManyWithoutPerformanceLevelNestedInput
 }
 
-export type RubricPerformanceLevelUncheckedUpdateWithoutRubricInput = {
+export type RubricPerformanceLevelUncheckedUpdateWithoutCourseInput = {
   performanceLevelId?: Prisma.IntFieldUpdateOperationsInput | number
   levelName?: Prisma.StringFieldUpdateOperationsInput | string
   minimumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -602,7 +602,7 @@ export type RubricPerformanceLevelUncheckedUpdateWithoutRubricInput = {
   rubricScores?: Prisma.RubricScoreUncheckedUpdateManyWithoutPerformanceLevelNestedInput
 }
 
-export type RubricPerformanceLevelUncheckedUpdateManyWithoutRubricInput = {
+export type RubricPerformanceLevelUncheckedUpdateManyWithoutCourseInput = {
   performanceLevelId?: Prisma.IntFieldUpdateOperationsInput | number
   levelName?: Prisma.StringFieldUpdateOperationsInput | string
   minimumPercentage?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -643,67 +643,67 @@ export type RubricPerformanceLevelCountOutputTypeCountRubricScoresArgs<ExtArgs e
 
 export type RubricPerformanceLevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   performanceLevelId?: boolean
-  rubricId?: boolean
+  courseId?: boolean
   levelName?: boolean
   minimumPercentage?: boolean
   maximumPercentage?: boolean
   description?: boolean
-  rubric?: boolean | Prisma.RubricDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   rubricScores?: boolean | Prisma.RubricPerformanceLevel$rubricScoresArgs<ExtArgs>
   _count?: boolean | Prisma.RubricPerformanceLevelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rubricPerformanceLevel"]>
 
 export type RubricPerformanceLevelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   performanceLevelId?: boolean
-  rubricId?: boolean
+  courseId?: boolean
   levelName?: boolean
   minimumPercentage?: boolean
   maximumPercentage?: boolean
   description?: boolean
-  rubric?: boolean | Prisma.RubricDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rubricPerformanceLevel"]>
 
 export type RubricPerformanceLevelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   performanceLevelId?: boolean
-  rubricId?: boolean
+  courseId?: boolean
   levelName?: boolean
   minimumPercentage?: boolean
   maximumPercentage?: boolean
   description?: boolean
-  rubric?: boolean | Prisma.RubricDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rubricPerformanceLevel"]>
 
 export type RubricPerformanceLevelSelectScalar = {
   performanceLevelId?: boolean
-  rubricId?: boolean
+  courseId?: boolean
   levelName?: boolean
   minimumPercentage?: boolean
   maximumPercentage?: boolean
   description?: boolean
 }
 
-export type RubricPerformanceLevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"performanceLevelId" | "rubricId" | "levelName" | "minimumPercentage" | "maximumPercentage" | "description", ExtArgs["result"]["rubricPerformanceLevel"]>
+export type RubricPerformanceLevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"performanceLevelId" | "courseId" | "levelName" | "minimumPercentage" | "maximumPercentage" | "description", ExtArgs["result"]["rubricPerformanceLevel"]>
 export type RubricPerformanceLevelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  rubric?: boolean | Prisma.RubricDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   rubricScores?: boolean | Prisma.RubricPerformanceLevel$rubricScoresArgs<ExtArgs>
   _count?: boolean | Prisma.RubricPerformanceLevelCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RubricPerformanceLevelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  rubric?: boolean | Prisma.RubricDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
 }
 export type RubricPerformanceLevelIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  rubric?: boolean | Prisma.RubricDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
 }
 
 export type $RubricPerformanceLevelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "RubricPerformanceLevel"
   objects: {
-    rubric: Prisma.$RubricPayload<ExtArgs>
+    course: Prisma.$CoursePayload<ExtArgs>
     rubricScores: Prisma.$RubricScorePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     performanceLevelId: number
-    rubricId: number
+    courseId: number
     levelName: string
     minimumPercentage: runtime.Decimal
     maximumPercentage: runtime.Decimal
@@ -1102,7 +1102,7 @@ readonly fields: RubricPerformanceLevelFieldRefs;
  */
 export interface Prisma__RubricPerformanceLevelClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  rubric<T extends Prisma.RubricDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RubricDefaultArgs<ExtArgs>>): Prisma.Prisma__RubricClient<runtime.Types.Result.GetResult<Prisma.$RubricPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   rubricScores<T extends Prisma.RubricPerformanceLevel$rubricScoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RubricPerformanceLevel$rubricScoresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RubricScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1134,7 +1134,7 @@ export interface Prisma__RubricPerformanceLevelClient<T, Null = never, ExtArgs e
  */
 export interface RubricPerformanceLevelFieldRefs {
   readonly performanceLevelId: Prisma.FieldRef<"RubricPerformanceLevel", 'Int'>
-  readonly rubricId: Prisma.FieldRef<"RubricPerformanceLevel", 'Int'>
+  readonly courseId: Prisma.FieldRef<"RubricPerformanceLevel", 'Int'>
   readonly levelName: Prisma.FieldRef<"RubricPerformanceLevel", 'String'>
   readonly minimumPercentage: Prisma.FieldRef<"RubricPerformanceLevel", 'Decimal'>
   readonly maximumPercentage: Prisma.FieldRef<"RubricPerformanceLevel", 'Decimal'>

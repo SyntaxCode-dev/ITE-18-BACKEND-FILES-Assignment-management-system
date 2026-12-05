@@ -232,6 +232,7 @@ export type CourseWhereInput = {
   enrollments?: Prisma.EnrollmentListRelationFilter
   courseOutcomes?: Prisma.CourseOutcomeListRelationFilter
   assignments?: Prisma.AssignmentListRelationFilter
+  performanceLevels?: Prisma.RubricPerformanceLevelListRelationFilter
 }
 
 export type CourseOrderByWithRelationInput = {
@@ -245,6 +246,7 @@ export type CourseOrderByWithRelationInput = {
   enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
   courseOutcomes?: Prisma.CourseOutcomeOrderByRelationAggregateInput
   assignments?: Prisma.AssignmentOrderByRelationAggregateInput
+  performanceLevels?: Prisma.RubricPerformanceLevelOrderByRelationAggregateInput
 }
 
 export type CourseWhereUniqueInput = Prisma.AtLeast<{
@@ -261,6 +263,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   enrollments?: Prisma.EnrollmentListRelationFilter
   courseOutcomes?: Prisma.CourseOutcomeListRelationFilter
   assignments?: Prisma.AssignmentListRelationFilter
+  performanceLevels?: Prisma.RubricPerformanceLevelListRelationFilter
 }, "courseId" | "code">
 
 export type CourseOrderByWithAggregationInput = {
@@ -298,6 +301,7 @@ export type CourseCreateInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   courseOutcomes?: Prisma.CourseOutcomeCreateNestedManyWithoutCourseInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateInput = {
@@ -310,6 +314,7 @@ export type CourseUncheckedCreateInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   courseOutcomes?: Prisma.CourseOutcomeUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUpdateInput = {
@@ -321,6 +326,7 @@ export type CourseUpdateInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   courseOutcomes?: Prisma.CourseOutcomeUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateInput = {
@@ -333,6 +339,7 @@ export type CourseUncheckedUpdateInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   courseOutcomes?: Prisma.CourseOutcomeUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateManyInput = {
@@ -496,6 +503,20 @@ export type CourseUpdateOneRequiredWithoutAssignmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutAssignmentsInput, Prisma.CourseUpdateWithoutAssignmentsInput>, Prisma.CourseUncheckedUpdateWithoutAssignmentsInput>
 }
 
+export type CourseCreateNestedOneWithoutPerformanceLevelsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPerformanceLevelsInput, Prisma.CourseUncheckedCreateWithoutPerformanceLevelsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPerformanceLevelsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutPerformanceLevelsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPerformanceLevelsInput, Prisma.CourseUncheckedCreateWithoutPerformanceLevelsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPerformanceLevelsInput
+  upsert?: Prisma.CourseUpsertWithoutPerformanceLevelsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutPerformanceLevelsInput, Prisma.CourseUpdateWithoutPerformanceLevelsInput>, Prisma.CourseUncheckedUpdateWithoutPerformanceLevelsInput>
+}
+
 export type CourseCreateWithoutFacultyInput = {
   code: string
   title: string
@@ -504,6 +525,7 @@ export type CourseCreateWithoutFacultyInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   courseOutcomes?: Prisma.CourseOutcomeCreateNestedManyWithoutCourseInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutFacultyInput = {
@@ -515,6 +537,7 @@ export type CourseUncheckedCreateWithoutFacultyInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   courseOutcomes?: Prisma.CourseOutcomeUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutFacultyInput = {
@@ -563,6 +586,7 @@ export type CourseCreateWithoutEnrollmentsInput = {
   faculty: Prisma.FacultyCreateNestedOneWithoutCoursesInput
   courseOutcomes?: Prisma.CourseOutcomeCreateNestedManyWithoutCourseInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutEnrollmentsInput = {
@@ -574,6 +598,7 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   createdAt?: Date | string
   courseOutcomes?: Prisma.CourseOutcomeUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutEnrollmentsInput = {
@@ -600,6 +625,7 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   faculty?: Prisma.FacultyUpdateOneRequiredWithoutCoursesNestedInput
   courseOutcomes?: Prisma.CourseOutcomeUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
@@ -611,6 +637,7 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courseOutcomes?: Prisma.CourseOutcomeUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutCourseOutcomesInput = {
@@ -621,6 +648,7 @@ export type CourseCreateWithoutCourseOutcomesInput = {
   faculty: Prisma.FacultyCreateNestedOneWithoutCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutCourseOutcomesInput = {
@@ -632,6 +660,7 @@ export type CourseUncheckedCreateWithoutCourseOutcomesInput = {
   createdAt?: Date | string
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutCourseOutcomesInput = {
@@ -658,6 +687,7 @@ export type CourseUpdateWithoutCourseOutcomesInput = {
   faculty?: Prisma.FacultyUpdateOneRequiredWithoutCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutCourseOutcomesInput = {
@@ -669,6 +699,7 @@ export type CourseUncheckedUpdateWithoutCourseOutcomesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateWithoutAssignmentsInput = {
@@ -679,6 +710,7 @@ export type CourseCreateWithoutAssignmentsInput = {
   faculty: Prisma.FacultyCreateNestedOneWithoutCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   courseOutcomes?: Prisma.CourseOutcomeCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutAssignmentsInput = {
@@ -690,6 +722,7 @@ export type CourseUncheckedCreateWithoutAssignmentsInput = {
   createdAt?: Date | string
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   courseOutcomes?: Prisma.CourseOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutAssignmentsInput = {
@@ -716,6 +749,7 @@ export type CourseUpdateWithoutAssignmentsInput = {
   faculty?: Prisma.FacultyUpdateOneRequiredWithoutCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   courseOutcomes?: Prisma.CourseOutcomeUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutAssignmentsInput = {
@@ -727,6 +761,69 @@ export type CourseUncheckedUpdateWithoutAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   courseOutcomes?: Prisma.CourseOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutPerformanceLevelsInput = {
+  code: string
+  title: string
+  description?: string | null
+  createdAt?: Date | string
+  faculty: Prisma.FacultyCreateNestedOneWithoutCoursesInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  courseOutcomes?: Prisma.CourseOutcomeCreateNestedManyWithoutCourseInput
+  assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutPerformanceLevelsInput = {
+  courseId?: number
+  facultyId: number
+  code: string
+  title: string
+  description?: string | null
+  createdAt?: Date | string
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  courseOutcomes?: Prisma.CourseOutcomeUncheckedCreateNestedManyWithoutCourseInput
+  assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutPerformanceLevelsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPerformanceLevelsInput, Prisma.CourseUncheckedCreateWithoutPerformanceLevelsInput>
+}
+
+export type CourseUpsertWithoutPerformanceLevelsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutPerformanceLevelsInput, Prisma.CourseUncheckedUpdateWithoutPerformanceLevelsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPerformanceLevelsInput, Prisma.CourseUncheckedCreateWithoutPerformanceLevelsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutPerformanceLevelsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutPerformanceLevelsInput, Prisma.CourseUncheckedUpdateWithoutPerformanceLevelsInput>
+}
+
+export type CourseUpdateWithoutPerformanceLevelsInput = {
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  faculty?: Prisma.FacultyUpdateOneRequiredWithoutCoursesNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  courseOutcomes?: Prisma.CourseOutcomeUpdateManyWithoutCourseNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutPerformanceLevelsInput = {
+  courseId?: Prisma.IntFieldUpdateOperationsInput | number
+  facultyId?: Prisma.IntFieldUpdateOperationsInput | number
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  courseOutcomes?: Prisma.CourseOutcomeUncheckedUpdateManyWithoutCourseNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateManyFacultyInput = {
@@ -745,6 +842,7 @@ export type CourseUpdateWithoutFacultyInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   courseOutcomes?: Prisma.CourseOutcomeUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutFacultyInput = {
@@ -756,6 +854,7 @@ export type CourseUncheckedUpdateWithoutFacultyInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   courseOutcomes?: Prisma.CourseOutcomeUncheckedUpdateManyWithoutCourseNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  performanceLevels?: Prisma.RubricPerformanceLevelUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateManyWithoutFacultyInput = {
@@ -775,12 +874,14 @@ export type CourseCountOutputType = {
   enrollments: number
   courseOutcomes: number
   assignments: number
+  performanceLevels: number
 }
 
 export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | CourseCountOutputTypeCountEnrollmentsArgs
   courseOutcomes?: boolean | CourseCountOutputTypeCountCourseOutcomesArgs
   assignments?: boolean | CourseCountOutputTypeCountAssignmentsArgs
+  performanceLevels?: boolean | CourseCountOutputTypeCountPerformanceLevelsArgs
 }
 
 /**
@@ -814,6 +915,13 @@ export type CourseCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.AssignmentWhereInput
 }
 
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountPerformanceLevelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RubricPerformanceLevelWhereInput
+}
+
 
 export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   courseId?: boolean
@@ -826,6 +934,7 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
   courseOutcomes?: boolean | Prisma.Course$courseOutcomesArgs<ExtArgs>
   assignments?: boolean | Prisma.Course$assignmentsArgs<ExtArgs>
+  performanceLevels?: boolean | Prisma.Course$performanceLevelsArgs<ExtArgs>
   _count?: boolean | Prisma.CourseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["course"]>
 
@@ -864,6 +973,7 @@ export type CourseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
   courseOutcomes?: boolean | Prisma.Course$courseOutcomesArgs<ExtArgs>
   assignments?: boolean | Prisma.Course$assignmentsArgs<ExtArgs>
+  performanceLevels?: boolean | Prisma.Course$performanceLevelsArgs<ExtArgs>
   _count?: boolean | Prisma.CourseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CourseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -880,6 +990,7 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     enrollments: Prisma.$EnrollmentPayload<ExtArgs>[]
     courseOutcomes: Prisma.$CourseOutcomePayload<ExtArgs>[]
     assignments: Prisma.$AssignmentPayload<ExtArgs>[]
+    performanceLevels: Prisma.$RubricPerformanceLevelPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     courseId: number
@@ -1286,6 +1397,7 @@ export interface Prisma__CourseClient<T, Null = never, ExtArgs extends runtime.T
   enrollments<T extends Prisma.Course$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   courseOutcomes<T extends Prisma.Course$courseOutcomesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$courseOutcomesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseOutcomePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignments<T extends Prisma.Course$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  performanceLevels<T extends Prisma.Course$performanceLevelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$performanceLevelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RubricPerformanceLevelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1791,6 +1903,30 @@ export type Course$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.AssignmentScalarFieldEnum | Prisma.AssignmentScalarFieldEnum[]
+}
+
+/**
+ * Course.performanceLevels
+ */
+export type Course$performanceLevelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RubricPerformanceLevel
+   */
+  select?: Prisma.RubricPerformanceLevelSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RubricPerformanceLevel
+   */
+  omit?: Prisma.RubricPerformanceLevelOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RubricPerformanceLevelInclude<ExtArgs> | null
+  where?: Prisma.RubricPerformanceLevelWhereInput
+  orderBy?: Prisma.RubricPerformanceLevelOrderByWithRelationInput | Prisma.RubricPerformanceLevelOrderByWithRelationInput[]
+  cursor?: Prisma.RubricPerformanceLevelWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RubricPerformanceLevelScalarFieldEnum | Prisma.RubricPerformanceLevelScalarFieldEnum[]
 }
 
 /**

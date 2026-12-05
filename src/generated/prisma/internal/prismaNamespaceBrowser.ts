@@ -219,7 +219,7 @@ export type RubricScalarFieldEnum = (typeof RubricScalarFieldEnum)[keyof typeof 
 
 export const RubricPerformanceLevelScalarFieldEnum = {
   performanceLevelId: 'performanceLevelId',
-  rubricId: 'rubricId',
+  courseId: 'courseId',
   levelName: 'levelName',
   minimumPercentage: 'minimumPercentage',
   maximumPercentage: 'maximumPercentage',

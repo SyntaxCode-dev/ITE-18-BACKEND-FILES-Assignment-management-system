@@ -1,182 +1,98 @@
-
 import {
   Injectable,
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service.js';
-
 import { CreatePerformanceLevelDto } from './dto/create-performance-level.dto.js';
 import { UpdatePerformanceLevelDto } from './dto/update-performance-level.dto.js';
 
 @Injectable()
 export class RubricPerformanceLevelService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) {}
 
-  private async getFacultyId(userId: number): Promise<number> {
-    const faculty = await this.prisma.faculty.findUnique({
-      where: { userId },
-      select: { facultyId: true },
-    });
-
-    if (!faculty) {
-      throw new NotFoundException('Faculty profile not found.');
-    }
-
-    return faculty.facultyId;
-  }
-
-  private async getStudentId(userId: number): Promise<number> {
-    const student = await this.prisma.student.findUnique({
-      where: { userId },
-      select: { studentId: true },
-    });
-
-    if (!student) {
-      throw new NotFoundException('Student profile not found.');
-    }
-
-    return student.studentId;
-  }
-
-  // Find rubric with its assignment and course
-  private async findRubric(rubricId: number) {
-    const rubric = await this.prisma.rubric.findUnique({
-      where: { rubricId },
-      include: {
-        category: {
-          include: {
-            assignment: {
-              include: {
-                course: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!rubric) {
-      throw new NotFoundException('Rubric not found.');
-    }
-
-    return rubric;
-  }
-
-  // Verify the complete URL relationship
-  private async checkRubricPath(
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
-  ) {
-    const rubric = await this.findRubric(rubricId);
-
-    if (
-      rubric.categoryId !== categoryId ||
-      rubric.category.assignmentId !== assignmentId
-    ) {
-      throw new NotFoundException(
-        'Rubric does not belong to this assignment and category.',
-      );
-    }
-
-    return rubric;
-  }
-
-  // Verify Faculty ownership
-  private async checkFacultyOwnership(
+  // Check whether the user can access the course.
+  private async checkCourseAccess(
+    courseId: number,
     userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
+    role: string,
   ) {
-    const rubric = await this.checkRubricPath(
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
-
-    const facultyId = await this.getFacultyId(userId);
-
-    if (rubric.category.assignment.course.facultyId !== facultyId) {
-      throw new ForbiddenException(
-        'You are not allowed to manage performance levels for this rubric.',
-      );
-    }
-
-    return rubric;
-  }
-
-  // Verify Student enrollment
-  private async checkStudentAccess(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
-  ) {
-    const rubric = await this.checkRubricPath(
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
-
-    const studentId = await this.getStudentId(userId);
-
-    const enrollment = await this.prisma.enrollment.findFirst({
-      where: {
-        studentId,
-        courseId: rubric.category.assignment.courseId,
-        status: 'Active',
-      },
+    const course = await this.prisma.course.findUnique({
+      where: { courseId },
     });
 
-    if (!enrollment) {
-      throw new ForbiddenException(
-        'You are not enrolled in this course.',
-      );
+    if (!course) {
+      throw new NotFoundException('Course not found.');
     }
 
-    return rubric;
-  }
-
-  // Find one performance level and verify its rubric
-  private async findLevel(levelId: number) {
-    const level =
-      await this.prisma.rubricPerformanceLevel.findUnique({
-        where: { performanceLevelId: levelId },
+    // Faculty can access only their own courses.
+    if (role === 'Faculty') {
+      const faculty = await this.prisma.faculty.findUnique({
+        where: { userId },
       });
 
-    if (!level) {
-      throw new NotFoundException('Performance level not found.');
+      if (!faculty || faculty.facultyId !== course.facultyId) {
+        throw new ForbiddenException(
+          'You are not allowed to manage this course.',
+        );
+      }
+
+      return course;
     }
 
-    return level;
+    // Students can access only courses where they are actively enrolled.
+    if (role === 'Student') {
+      const student = await this.prisma.student.findUnique({
+        where: { userId },
+      });
+
+      if (!student) {
+        throw new ForbiddenException('Student profile not found.');
+      }
+
+      const enrollment = await this.prisma.enrollment.findFirst({
+        where: {
+          courseId,
+          studentId: student.studentId,
+          status: 'Active',
+        },
+      });
+
+      if (!enrollment) {
+        throw new ForbiddenException(
+          'You are not actively enrolled in this course.',
+        );
+      }
+
+      return course;
+    }
+
+    throw new ForbiddenException(
+      'You are not allowed to access this resource.',
+    );
   }
 
-  private async checkLevelPath(
-    rubricId: number,
-    levelId: number,
+  // Validate percentage range and prevent overlapping ranges.
+  private async validatePercentageRange(
+    courseId: number,
+    minimumPercentage: number,
+    maximumPercentage: number,
+    excludeId?: number,
   ) {
-    const level = await this.findLevel(levelId);
-
-    if (level.rubricId !== rubricId) {
-      throw new NotFoundException(
-        'Performance level does not belong to this rubric.',
+    if (
+      !Number.isFinite(minimumPercentage) ||
+      !Number.isFinite(maximumPercentage) ||
+      minimumPercentage < 0 ||
+      maximumPercentage > 100
+    ) {
+      throw new BadRequestException(
+        'Percentages must be between 0 and 100.',
       );
     }
 
-    return level;
-  }
-
-  // Validate percentage range and prevent overlapping levels
-  private async validateRange(
-    rubricId: number,
-    minimumPercentage: number,
-    maximumPercentage: number,
-    excludeLevelId?: number,
-  ) {
     if (minimumPercentage > maximumPercentage) {
       throw new BadRequestException(
         'Minimum percentage cannot be greater than maximum percentage.',
@@ -186,54 +102,115 @@ export class RubricPerformanceLevelService {
     const existingLevels =
       await this.prisma.rubricPerformanceLevel.findMany({
         where: {
-          rubricId,
-          ...(excludeLevelId !== undefined && {
-            performanceLevelId: { not: excludeLevelId },
-          }),
+          courseId,
+          ...(excludeId
+            ? {
+                performanceLevelId: {
+                  not: excludeId,
+                },
+              }
+            : {}),
         },
       });
 
-    const overlappingLevel = existingLevels.find((level) => {
-      const existingMin = Number(level.minimumPercentage);
-      const existingMax = Number(level.maximumPercentage);
+    const hasOverlap = existingLevels.some((level) => {
+      const existingMinimum = Number(level.minimumPercentage);
+      const existingMaximum = Number(level.maximumPercentage);
 
       return (
-        minimumPercentage <= existingMax &&
-        maximumPercentage >= existingMin
+        minimumPercentage <= existingMaximum &&
+        maximumPercentage >= existingMinimum
       );
     });
 
-    if (overlappingLevel) {
-      throw new BadRequestException(
-        `Percentage range overlaps with the existing "${overlappingLevel.levelName}" level.`,
+    if (hasOverlap) {
+      throw new ConflictException(
+        'This percentage range overlaps with an existing performance level.',
       );
     }
   }
 
-  // CREATE ONE CUSTOM PERFORMANCE LEVEL
-  async create(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
-    dto: CreatePerformanceLevelDto,
-  ) {
-    await this.checkFacultyOwnership(
-      userId,
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
+  // Create the four default performance levels.
+  async createDefaults(courseId: number, userId: number) {
+    await this.checkCourseAccess(courseId, userId, 'Faculty');
 
-    await this.validateRange(
-      rubricId,
+    const existingCount =
+      await this.prisma.rubricPerformanceLevel.count({
+        where: { courseId },
+      });
+
+    if (existingCount > 0) {
+      throw new ConflictException(
+        'Performance levels already exist for this course.',
+      );
+    }
+
+    const defaults = [
+      {
+        levelName: 'Needs Improvement',
+        minimumPercentage: 0,
+        maximumPercentage: 59.99,
+        description: 'The student needs significant improvement.',
+      },
+      {
+        levelName: 'Developing',
+        minimumPercentage: 60,
+        maximumPercentage: 69.99,
+        description: 'The student demonstrates developing performance.',
+      },
+      {
+        levelName: 'Proficient',
+        minimumPercentage: 70,
+        maximumPercentage: 89.99,
+        description: 'The student demonstrates good understanding.',
+      },
+      {
+        levelName: 'Excellent',
+        minimumPercentage: 90,
+        maximumPercentage: 100,
+        description: 'The student demonstrates excellent performance.',
+      },
+    ];
+
+    return this.prisma.rubricPerformanceLevel.createMany({
+      data: defaults.map((level) => ({
+        ...level,
+        courseId,
+      })),
+    });
+  }
+
+  // Create one custom performance level.
+  async create(
+    courseId: number,
+    dto: CreatePerformanceLevelDto,
+    userId: number,
+  ) {
+    await this.checkCourseAccess(courseId, userId, 'Faculty');
+
+    await this.validatePercentageRange(
+      courseId,
       dto.minimumPercentage,
       dto.maximumPercentage,
     );
 
+    const existing =
+      await this.prisma.rubricPerformanceLevel.findFirst({
+        where: {
+          courseId,
+          levelName: dto.levelName,
+        },
+      });
+
+    if (existing) {
+      throw new ConflictException(
+        'A performance level with this name already exists in this course.',
+      );
+    }
+
     return this.prisma.rubricPerformanceLevel.create({
       data: {
-        rubricId,
+        courseId,
         levelName: dto.levelName,
         minimumPercentage: dto.minimumPercentage,
         maximumPercentage: dto.maximumPercentage,
@@ -242,271 +219,149 @@ export class RubricPerformanceLevelService {
     });
   }
 
-  // CREATE FOUR DEFAULT PERFORMANCE LEVELS
-  async createDefaults(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
-  ) {
-    await this.checkFacultyOwnership(
-      userId,
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
+  // View all performance levels in a course.
+  async findAll(courseId: number, userId: number, role: string) {
+    await this.checkCourseAccess(courseId, userId, role);
 
-    const existingCount =
-      await this.prisma.rubricPerformanceLevel.count({
-        where: { rubricId },
+    const levels =
+      await this.prisma.rubricPerformanceLevel.findMany({
+        where: { courseId },
+        orderBy: {
+          minimumPercentage: 'asc',
+        },
       });
 
-    if (existingCount > 0) {
-      throw new BadRequestException(
-        'Performance levels already exist for this rubric. You can edit the existing levels instead.',
-      );
+    return {
+      courseId,
+      performanceLevels: levels,
+    };
+  }
+
+  // View one performance level.
+  async findOne(
+    courseId: number,
+    levelId: number,
+    userId: number,
+    role: string,
+  ) {
+    await this.checkCourseAccess(courseId, userId, role);
+
+    const level =
+      await this.prisma.rubricPerformanceLevel.findFirst({
+        where: {
+          performanceLevelId: levelId,
+          courseId,
+        },
+      });
+
+    if (!level) {
+      throw new NotFoundException('Performance level not found.');
     }
 
-    const defaults = [
-      {
-        rubricId,
-        levelName: 'Needs Improvement',
-        minimumPercentage: 0,
-        maximumPercentage: 59.99,
-        description:
-          'The student demonstrates limited understanding and needs significant improvement.',
-      },
-      {
-        rubricId,
-        levelName: 'Developing',
-        minimumPercentage: 60,
-        maximumPercentage: 79.99,
-        description:
-          'The student demonstrates basic understanding but still needs improvement.',
-      },
-      {
-        rubricId,
-        levelName: 'Proficient',
-        minimumPercentage: 80,
-        maximumPercentage: 89.99,
-        description:
-          'The student demonstrates good understanding and meets most expectations.',
-      },
-      {
-        rubricId,
-        levelName: 'Excellent',
-        minimumPercentage: 90,
-        maximumPercentage: 100,
-        description:
-          'The student demonstrates excellent understanding and meets all expectations.',
-      },
-    ];
-
-    await this.prisma.rubricPerformanceLevel.createMany({
-      data: defaults,
-    });
-
-    return this.prisma.rubricPerformanceLevel.findMany({
-      where: { rubricId },
-      orderBy: { minimumPercentage: 'asc' },
-    });
+    return level;
   }
 
-  // GET ALL LEVELS - FACULTY
-  async findAllForFaculty(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
-  ) {
-    const rubric = await this.checkFacultyOwnership(
-      userId,
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
-
-    const levels =
-      await this.prisma.rubricPerformanceLevel.findMany({
-        where: { rubricId },
-        orderBy: { minimumPercentage: 'asc' },
-      });
-
-    return {
-      assignment: {
-        assignmentId: rubric.category.assignment.assignmentId,
-        title: rubric.category.assignment.title,
-      },
-      category: {
-        categoryId: rubric.category.categoryId,
-        categoryName: rubric.category.categoryName,
-      },
-      rubric: {
-        rubricId: rubric.rubricId,
-        criterionName: rubric.criterionName,
-        maxPoints: rubric.maxPoints,
-      },
-      performanceLevels: levels,
-    };
-  }
-
-  // GET ALL LEVELS - STUDENT
-  async findAllForStudent(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
-  ) {
-    const rubric = await this.checkStudentAccess(
-      userId,
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
-
-    const levels =
-      await this.prisma.rubricPerformanceLevel.findMany({
-        where: { rubricId },
-        orderBy: { minimumPercentage: 'asc' },
-      });
-
-    return {
-      assignment: {
-        assignmentId: rubric.category.assignment.assignmentId,
-        title: rubric.category.assignment.title,
-      },
-      category: {
-        categoryId: rubric.category.categoryId,
-        categoryName: rubric.category.categoryName,
-      },
-      rubric: {
-        rubricId: rubric.rubricId,
-        criterionName: rubric.criterionName,
-        maxPoints: rubric.maxPoints,
-      },
-      performanceLevels: levels,
-    };
-  }
-
-  // GET ONE LEVEL - FACULTY
-  async findOneForFaculty(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
-    levelId: number,
-  ) {
-    await this.checkFacultyOwnership(
-      userId,
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
-
-    return this.checkLevelPath(rubricId, levelId);
-  }
-
-  // GET ONE LEVEL - STUDENT
-  async findOneForStudent(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
-    levelId: number,
-  ) {
-    await this.checkStudentAccess(
-      userId,
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
-
-    return this.checkLevelPath(rubricId, levelId);
-  }
-
-  // UPDATE LEVEL
+  // Update a performance level.
   async update(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
+    courseId: number,
     levelId: number,
     dto: UpdatePerformanceLevelDto,
+    userId: number,
   ) {
-    await this.checkFacultyOwnership(
-      userId,
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
+    await this.checkCourseAccess(courseId, userId, 'Faculty');
 
-    const level = await this.checkLevelPath(rubricId, levelId);
+    const existing =
+      await this.prisma.rubricPerformanceLevel.findFirst({
+        where: {
+          performanceLevelId: levelId,
+          courseId,
+        },
+      });
 
-    const minimumPercentage =
-      dto.minimumPercentage ?? Number(level.minimumPercentage);
+    if (!existing) {
+      throw new NotFoundException('Performance level not found.');
+    }
 
-    const maximumPercentage =
-      dto.maximumPercentage ?? Number(level.maximumPercentage);
+    const minimum =
+      dto.minimumPercentage ??
+      Number(existing.minimumPercentage);
 
-    await this.validateRange(
-      rubricId,
-      minimumPercentage,
-      maximumPercentage,
+    const maximum =
+      dto.maximumPercentage ??
+      Number(existing.maximumPercentage);
+
+    await this.validatePercentageRange(
+      courseId,
+      minimum,
+      maximum,
       levelId,
     );
 
+    if (dto.levelName) {
+      const duplicate =
+        await this.prisma.rubricPerformanceLevel.findFirst({
+          where: {
+            courseId,
+            levelName: dto.levelName,
+            performanceLevelId: {
+              not: levelId,
+            },
+          },
+        });
+
+      if (duplicate) {
+        throw new ConflictException(
+          'A performance level with this name already exists in this course.',
+        );
+      }
+    }
+
     return this.prisma.rubricPerformanceLevel.update({
-      where: { performanceLevelId: levelId },
+      where: {
+        performanceLevelId: levelId,
+      },
       data: {
-        ...(dto.levelName !== undefined && {
-          levelName: dto.levelName,
-        }),
-        ...(dto.minimumPercentage !== undefined && {
-          minimumPercentage: dto.minimumPercentage,
-        }),
-        ...(dto.maximumPercentage !== undefined && {
-          maximumPercentage: dto.maximumPercentage,
-        }),
-        ...(dto.description !== undefined && {
-          description: dto.description,
-        }),
+        ...dto,
       },
     });
   }
 
-  // DELETE LEVEL
+  // Delete a performance level if it has not been used in grading.
   async remove(
-    userId: number,
-    assignmentId: number,
-    categoryId: number,
-    rubricId: number,
+    courseId: number,
     levelId: number,
+    userId: number,
   ) {
-    await this.checkFacultyOwnership(
-      userId,
-      assignmentId,
-      categoryId,
-      rubricId,
-    );
+    await this.checkCourseAccess(courseId, userId, 'Faculty');
 
-    await this.checkLevelPath(rubricId, levelId);
+    const level =
+      await this.prisma.rubricPerformanceLevel.findFirst({
+        where: {
+          performanceLevelId: levelId,
+          courseId,
+        },
+      });
 
-    const scoreCount = await this.prisma.rubricScore.count({
-      where: { performanceLevelId: levelId },
+    if (!level) {
+      throw new NotFoundException('Performance level not found.');
+    }
+
+    const used = await this.prisma.rubricScore.count({
+      where: {
+        performanceLevelId: levelId,
+      },
     });
 
-    if (scoreCount > 0) {
+    if (used > 0) {
       throw new BadRequestException(
-        'Cannot delete this performance level because it has already been used in grading.',
+        'This performance level cannot be deleted because it is already used in grading records.',
       );
     }
 
-    await this.prisma.rubricPerformanceLevel.delete({
-      where: { performanceLevelId: levelId },
+    return this.prisma.rubricPerformanceLevel.delete({
+      where: {
+        performanceLevelId: levelId,
+      },
     });
-
-    return {
-      message: 'Performance level deleted successfully.',
-    };
   }
 }

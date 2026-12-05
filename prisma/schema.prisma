@@ -100,19 +100,22 @@ model Faculty {
 // 5. COURSE
 // ==========================================
 
-model Course {
-  courseId   Int      @id @default(autoincrement())
-  facultyId  Int
-  code       String   @unique @db.VarChar(50)
-  title      String   @db.VarChar(255)
-  description String? @db.Text
-  createdAt  DateTime @default(now()) @db.Timestamp(6)
 
-  faculty        Faculty        @relation(fields: [facultyId], references: [facultyId])
-  enrollments    Enrollment[]
-  courseOutcomes CourseOutcome[]
-  assignments    Assignment[]
+model Course {
+  courseId    Int      @id @default(autoincrement())
+  facultyId   Int
+  code        String   @unique @db.VarChar(50)
+  title       String   @db.VarChar(255)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+
+  faculty          Faculty                   @relation(fields: [facultyId], references: [facultyId])
+  enrollments      Enrollment[]
+  courseOutcomes   CourseOutcome[]
+  assignments      Assignment[]
+  performanceLevels RubricPerformanceLevel[]
 }
+
 
 // ==========================================
 // 6. ENROLLMENT
@@ -218,20 +221,21 @@ model RubricCategory {
 // 12. RUBRIC
 // ==========================================
 
+
 model Rubric {
-  rubricId        Int     @id @default(autoincrement())
-  categoryId      Int
-  courseOutcomeId Int
-  criterionName   String  @db.VarChar(255)
-  description     String? @db.Text
-  maxPoints       Decimal @db.Decimal(5, 2)
+  rubricId         Int     @id @default(autoincrement())
+  categoryId       Int
+  courseOutcomeId  Int
+  criterionName    String  @db.VarChar(255)
+  description      String? @db.Text
+  maxPoints        Decimal @db.Decimal(5, 2)
   weightPercentage Decimal @db.Decimal(5, 2)
 
-  category       RubricCategory         @relation(fields: [categoryId], references: [categoryId])
-  courseOutcome  CourseOutcome          @relation(fields: [courseOutcomeId], references: [courseOutcomeId])
-  performanceLevels RubricPerformanceLevel[]
-  rubricScores   RubricScore[]
+  category      RubricCategory @relation(fields: [categoryId], references: [categoryId])
+  courseOutcome CourseOutcome  @relation(fields: [courseOutcomeId], references: [courseOutcomeId])
+  rubricScores  RubricScore[]
 }
+
 
 // ==========================================
 // 13. RUBRIC PERFORMANCE LEVEL
@@ -239,17 +243,18 @@ model Rubric {
 
 model RubricPerformanceLevel {
   performanceLevelId Int     @id @default(autoincrement())
-  rubricId           Int
+  courseId           Int
   levelName          String  @db.VarChar(50)
   minimumPercentage  Decimal @db.Decimal(5, 2)
   maximumPercentage  Decimal @db.Decimal(5, 2)
   description        String  @db.Text
 
-  rubric       Rubric        @relation(fields: [rubricId], references: [rubricId])
+  course       Course        @relation(fields: [courseId], references: [courseId])
   rubricScores RubricScore[]
 
-  @@unique([rubricId, levelName])
+  @@unique([courseId, levelName])
 }
+
 
 // ==========================================
 // 14. GRADING

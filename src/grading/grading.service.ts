@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   NotFoundException,
@@ -91,127 +92,141 @@ export class GradingService {
     return facultyId;
   }
 
-  
-private async calculateGrade(
-  assignmentId: number,
-  scores: CreateGradingDto['scores'],
-) {
-  const rubrics = await this.prisma.rubric.findMany({
-    where: {
-      category: {
-        assignmentId,
+  // Calculate the grade and automatically select
+  // the performance level configured for the course.
+  private async calculateGrade(
+    assignmentId: number,
+    scores: CreateGradingDto['scores'],
+  ) {
+    const assignment = await this.prisma.assignment.findUnique({
+      where: { assignmentId },
+    });
+
+    if (!assignment) {
+      throw new NotFoundException('Assignment not found.');
+    }
+
+    // Get the shared performance levels of the course.
+    const performanceLevels =
+      await this.prisma.rubricPerformanceLevel.findMany({
+        where: {
+          courseId: assignment.courseId,
+        },
+        orderBy: {
+          minimumPercentage: 'asc',
+        },
+      });
+
+    if (performanceLevels.length === 0) {
+      throw new BadRequestException(
+        'No performance levels have been configured for this course.',
+      );
+    }
+
+    // Get all rubric criteria belonging to this assignment.
+    const rubrics = await this.prisma.rubric.findMany({
+      where: {
+        category: {
+          assignmentId,
+        },
       },
-    },
-    include: {
-      performanceLevels: true,
-    },
-  });
+    });
 
-  if (rubrics.length === 0) {
-    throw new BadRequestException(
-      'This assignment does not have any rubric criteria.',
-    );
-  }
-
-  if (scores.length !== rubrics.length) {
-    throw new BadRequestException(
-      'You must provide a score for every rubric criterion.',
-    );
-  }
-
-  const rubricIds = scores.map((score) => score.rubricId);
-
-  if (new Set(rubricIds).size !== rubricIds.length) {
-    throw new BadRequestException(
-      'Duplicate rubric scores are not allowed.',
-    );
-  }
-
-  let weightedTotal = 0;
-  let totalWeight = 0;
-
-  const validatedScores = [];
-
-  for (const score of scores) {
-    const rubric = rubrics.find(
-      (item) => item.rubricId === score.rubricId,
-    );
-
-    if (!rubric) {
+    if (rubrics.length === 0) {
       throw new BadRequestException(
-        `Rubric ${score.rubricId} does not belong to this assignment.`,
+        'This assignment does not have any rubric criteria.',
       );
     }
 
-    const maxPoints = Number(rubric.maxPoints);
-    const pointsAwarded = Number(score.pointsAwarded);
-
-    if (
-      !Number.isFinite(pointsAwarded) ||
-      pointsAwarded < 0 ||
-      pointsAwarded > maxPoints
-    ) {
+    if (scores.length !== rubrics.length) {
       throw new BadRequestException(
-        `Points for rubric ${rubric.rubricId} must be between 0 and ${maxPoints}.`,
+        'You must provide a score for every rubric criterion.',
       );
     }
 
-    if (rubric.performanceLevels.length === 0) {
+    const rubricIds = scores.map((score) => score.rubricId);
+
+    if (new Set(rubricIds).size !== rubricIds.length) {
       throw new BadRequestException(
-        `Rubric ${rubric.rubricId} has no performance levels configured.`,
+        'Duplicate rubric scores are not allowed.',
       );
     }
 
-    // Calculate the percentage for this rubric.
-    const percentage = (pointsAwarded / maxPoints) * 100;
+    let weightedTotal = 0;
+    let totalWeight = 0;
 
-    // Automatically find the matching performance level.
-    const performanceLevel = rubric.performanceLevels.find(
-      (level) => {
+    const validatedScores: {
+      rubricId: number;
+      performanceLevelId: number;
+      pointsAwarded: number;
+    }[] = [];
+
+    for (const score of scores) {
+      const rubric = rubrics.find(
+        (item) => item.rubricId === score.rubricId,
+      );
+
+      if (!rubric) {
+        throw new BadRequestException(
+          `Rubric ${score.rubricId} does not belong to this assignment.`,
+        );
+      }
+
+      const maxPoints = Number(rubric.maxPoints);
+      const pointsAwarded = Number(score.pointsAwarded);
+
+      if (
+        !Number.isFinite(pointsAwarded) ||
+        pointsAwarded < 0 ||
+        pointsAwarded > maxPoints
+      ) {
+        throw new BadRequestException(
+          `Points for rubric ${rubric.rubricId} must be between 0 and ${maxPoints}.`,
+        );
+      }
+
+      // Calculate the percentage for this rubric.
+      const percentage = (pointsAwarded / maxPoints) * 100;
+
+      // Automatically find the matching course performance level.
+      const performanceLevel = performanceLevels.find((level) => {
         const minimum = Number(level.minimumPercentage);
         const maximum = Number(level.maximumPercentage);
 
         return percentage >= minimum && percentage <= maximum;
-      },
-    );
+      });
 
-    if (!performanceLevel) {
+      if (!performanceLevel) {
+        throw new BadRequestException(
+          `No performance level matches ${percentage.toFixed(2)}% for rubric ${rubric.rubricId}. Check the configured performance ranges.`,
+        );
+      }
+
+      const weight = Number(rubric.weightPercentage);
+
+      weightedTotal += percentage * weight;
+      totalWeight += weight;
+
+      validatedScores.push({
+        rubricId: rubric.rubricId,
+        performanceLevelId: performanceLevel.performanceLevelId,
+        pointsAwarded,
+      });
+    }
+
+    if (totalWeight <= 0) {
       throw new BadRequestException(
-        `No performance level matches ${percentage.toFixed(2)}% for rubric ${rubric.rubricId}. Check the configured performance ranges.`,
+        'The total rubric weight must be greater than zero.',
       );
     }
 
-    const weight = Number(rubric.weightPercentage);
+    const finalScore = weightedTotal / totalWeight;
 
-    weightedTotal += percentage * weight;
-    totalWeight += weight;
-
-    // Save the automatically selected performance level.
-    validatedScores.push({
-      rubricId: rubric.rubricId,
-      performanceLevelId: performanceLevel.performanceLevelId,
-      pointsAwarded,
-    });
+    return {
+      score: Number(finalScore.toFixed(2)),
+      scores: validatedScores,
+    };
   }
-
-  if (totalWeight <= 0) {
-    throw new BadRequestException(
-      'The total rubric weight must be greater than zero.',
-    );
-  }
-
-  const finalScore = weightedTotal / totalWeight;
-
-  return {
-    score: Number(finalScore.toFixed(2)),
-    scores: validatedScores,
-  };
-}
-
-
-
-
-
 
   async create(
     userId: number,
@@ -240,7 +255,7 @@ private async calculateGrade(
       dto.scores,
     );
 
-    const grading = await this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction(async (tx) => {
       const grade = await tx.grading.create({
         data: {
           submissionId,
@@ -264,8 +279,6 @@ private async calculateGrade(
         where: { submissionId },
         data: { status: 'Graded' },
       });
-
-      return grade;
     });
 
     return this.findGrade(userId, assignmentId, submissionId);
@@ -290,8 +303,9 @@ private async calculateGrade(
       );
     }
 
-    let calculated: Awaited<ReturnType<typeof this.calculateGrade>> | null =
-      null;
+    let calculated:
+      | Awaited<ReturnType<typeof this.calculateGrade>>
+      | null = null;
 
     if (dto.scores !== undefined) {
       calculated = await this.calculateGrade(
