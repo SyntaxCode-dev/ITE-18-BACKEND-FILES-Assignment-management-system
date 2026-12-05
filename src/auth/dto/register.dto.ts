@@ -1,19 +1,28 @@
-import { IsEmail, IsEnum, IsNotEmpty, MinLength } from 'class-validator';
 
-export enum Role {
-  Student = 'Student',
-  Faculty = 'Faculty',
-  Admin = 'Admin',
-}
+import {
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsString,
+  Min,
+  MinLength,
+  MaxLength,
+} from 'class-validator';
 
 export class RegisterDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  name: string;
+
   @IsEmail()
   email: string;
 
-  @IsNotEmpty()
+  @IsString()
   @MinLength(8)
   password: string;
 
-  @IsEnum(Role)
-  role: Role;
+  @IsInt()
+  @Min(1)
+  departmentId: number;
 }

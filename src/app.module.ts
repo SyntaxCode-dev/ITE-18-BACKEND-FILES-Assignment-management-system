@@ -23,6 +23,10 @@ import { AssignmentFileModule } from './assignment-file/assignment-file.module.j
 import { RubricCategoryModule } from './rubric-category/rubric-category.module.js';
 import { RubricModule } from './rubric/rubric.module.js';
 import { RubricPerformanceLevelModule } from './rubric-performance-level/rubric-performance-level.module.js';
+import { SubmissionModule } from './submission/submission.module.js';
+import { GradingController } from './grading/grading.controller.js';
+import { GradingService } from './grading/grading.service.js';
+import { GradingModule } from './grading/grading.module.js';
 
 
 @Module({
@@ -43,8 +47,10 @@ import { RubricPerformanceLevelModule } from './rubric-performance-level/rubric-
     RubricCategoryModule,
     RubricModule,
     RubricPerformanceLevelModule,
+    SubmissionModule,
+    GradingModule,
   ],
-  controllers: [AppController,CourseController, AssignmentController, EnrollmentController, AssignmentFileController ],
-  providers: [AssignmentService, CourseService, EnrollmentService, AssignmentFileService],
+  controllers: [AppController,CourseController, AssignmentController, EnrollmentController, AssignmentFileController, GradingController ],
+  providers: [AssignmentService, CourseService, EnrollmentService, AssignmentFileService, GradingService],
 })
 export class AppModule {}
