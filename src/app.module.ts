@@ -16,6 +16,13 @@ import { AssignmentModule } from './assignment/assignment.module.js';
 import { EnrollmentController } from './enrollment/enrollment.controller.js';
 import { EnrollmentService } from './enrollment/enrollment.service.js';
 import { EnrollmentModule } from './enrollment/enrollment.module.js';
+import { CourseOutcomeModule } from './course-outcome/course-outcome.module.js';
+import { AssignmentFileService } from './assignment-file/assignment-file.service.js';
+import { AssignmentFileController } from './assignment-file/assignment-file.controller.js';
+import { AssignmentFileModule } from './assignment-file/assignment-file.module.js';
+import { RubricCategoryModule } from './rubric-category/rubric-category.module.js';
+import { RubricModule } from './rubric/rubric.module.js';
+import { RubricPerformanceLevelModule } from './rubric-performance-level/rubric-performance-level.module.js';
 
 
 @Module({
@@ -31,8 +38,13 @@ import { EnrollmentModule } from './enrollment/enrollment.module.js';
     CourseModule,
     AssignmentModule,
     EnrollmentModule,
+    CourseOutcomeModule,
+    AssignmentFileModule,
+    RubricCategoryModule,
+    RubricModule,
+    RubricPerformanceLevelModule,
   ],
-  controllers: [AppController,CourseController, AssignmentController, EnrollmentController ],
-  providers: [AssignmentService, CourseService, EnrollmentService],
+  controllers: [AppController,CourseController, AssignmentController, EnrollmentController, AssignmentFileController ],
+  providers: [AssignmentService, CourseService, EnrollmentService, AssignmentFileService],
 })
 export class AppModule {}
