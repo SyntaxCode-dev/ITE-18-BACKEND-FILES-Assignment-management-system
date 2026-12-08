@@ -1,8 +1,11 @@
+
 import {
   Controller,
   Get,
+  Patch,
   Param,
   ParseIntPipe,
+  Body,
   UseGuards,
 } from '@nestjs/common';
 
@@ -10,8 +13,9 @@ import { StudentService } from './student.service.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
+import { UpdateStudentDepartmentDto } from './dto/update-student-department.dto.js';
 
-@Controller('students')
+@Controller('admin/students')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('Admin')
 export class AdminStudentController {
@@ -24,8 +28,22 @@ export class AdminStudentController {
   }
 
   // Admin: View one student
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.studentService.findOne(id);
+  @Get(':studentId')
+  findOne(
+    @Param('studentId', ParseIntPipe) studentId: number,
+  ) {
+    return this.studentService.findOne(studentId);
+  }
+
+  // Admin: Change a student's department
+  @Patch(':studentId/department')
+  updateDepartment(
+    @Param('studentId', ParseIntPipe) studentId: number,
+    @Body() dto: UpdateStudentDepartmentDto,
+  ) {
+    return this.studentService.updateDepartment(
+      studentId,
+      dto.departmentId,
+    );
   }
 }

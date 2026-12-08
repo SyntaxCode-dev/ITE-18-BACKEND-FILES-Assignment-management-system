@@ -1,4 +1,13 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateStudentDto } from './create-student.dto.js';
 
-export class UpdateStudentDto extends PartialType(CreateStudentDto) {}
+import {
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
+
+export class UpdateStudentDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  name?: string;
+}

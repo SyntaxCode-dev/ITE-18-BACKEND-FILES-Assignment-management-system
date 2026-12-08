@@ -1,22 +1,13 @@
 
 import {
-  IsInt,
-  IsNotEmpty,
   IsOptional,
   IsString,
-  MaxLength,
-  Min,
+  MinLength,
 } from 'class-validator';
 
 export class UpdateFacultyDto {
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  departmentId?: number;
-
-  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(255)
+  @MinLength(2)
   name?: string;
 }

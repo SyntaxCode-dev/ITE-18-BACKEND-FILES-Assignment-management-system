@@ -1,63 +1,22 @@
 
+
 import {
   Injectable,
   NotFoundException,
-  ConflictException,
-  ForbiddenException,
+  UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 
-import { PrismaService } from '../prisma/prisma.service.js';
-import { CreateStudentDto } from './dto/create-student.dto.js';
-import { UpdateStudentDto } from './dto/update-student.dto.js';
+import * as bcrypt from 'bcrypt';
 
+import { PrismaService } from '../prisma/prisma.service.js';
+import { UpdateStudentDto } from './dto/update-student.dto.js';
 
 @Injectable()
 export class StudentService {
   constructor(private prisma: PrismaService) {}
 
-  // Create own student profile
-  async create(userId: number, dto: CreateStudentDto) {
-    // Check if user exists and has Student role
-    const user = await this.prisma.user.findUnique({
-      where: { userId },
-    });
-
-    if (!user || user.role !== 'Student') {
-      throw new ForbiddenException(
-        'Only Student accounts can create student profiles.',
-      );
-    }
-
-    // Check if student profile already exists
-    const existingStudent = await this.prisma.student.findUnique({
-      where: { userId },
-    });
-
-    if (existingStudent) {
-      throw new ConflictException(
-        'You already have a student profile.',
-      );
-    }
-
-    // Check if department exists
-    const department = await this.prisma.department.findUnique({
-      where: { departmentId: dto.departmentId },
-    });
-
-    if (!department) {
-      throw new NotFoundException('Department not found.');
-    }
-
-    return this.prisma.student.create({
-      data: {
-        userId,
-        departmentId: dto.departmentId,
-        name: dto.name,
-      },
-    });
-  }
-
-  // View own profile
+  // Student: View own profile
   async findMyProfile(userId: number) {
     const student = await this.prisma.student.findUnique({
       where: { userId },
@@ -73,76 +32,148 @@ export class StudentService {
     return student;
   }
 
-
-
-
-  // Update own student profile
+  // Student: Update own name only
   async updateMyProfile(userId: number, dto: UpdateStudentDto) {
-  const student = await this.prisma.student.findUnique({
-    where: { userId },
-  });
+    const student = await this.prisma.student.findUnique({
+      where: { userId },
+    });
 
-  if (!student) {
-    throw new NotFoundException('Student profile not found.');
+    if (!student) {
+      throw new NotFoundException('Student profile not found.');
+    }
+
+    return this.prisma.student.update({
+      where: { userId },
+      data: {
+        ...(dto.name !== undefined && {
+          name: dto.name,
+        }),
+      },
+      include: {
+        department: true,
+      },
+    });
   }
 
-  // Check whether the new department exists
-  if (dto.departmentId !== undefined) {
+
+ // Student: Change own password
+  async changePassword(
+    userId: number,
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string,
+  ) {
+    const user = await this.prisma.user.findUnique({
+      where: { userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User account not found.');
+    }
+
+    // Verify current password
+    const passwordMatch = await bcrypt.compare(
+      currentPassword,
+      user.passwordHash,
+    );
+
+    if (!passwordMatch) {
+      throw new UnauthorizedException(
+        'Current password is incorrect.',
+      );
+    }
+
+    // Check new password confirmation
+    if (newPassword !== confirmPassword) {
+      throw new BadRequestException(
+        'New password and confirmation do not match.',
+      );
+    }
+
+    // Prevent reusing the current password
+    if (passwordMatch && await bcrypt.compare(newPassword, user.passwordHash)) {
+      throw new BadRequestException(
+        'New password must be different from your current password.',
+      );
+    }
+
+    // Hash the new password
+    const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+    // Update User table
+    await this.prisma.user.update({
+      where: { userId },
+      data: {
+        passwordHash: newPasswordHash,
+      },
+    });
+
+    return {
+      message: 'Password changed successfully.',
+    };
+  }
+
+
+
+
+
+  // Admin: View all students
+  async findAll() {
+    return this.prisma.student.findMany({
+      include: {
+        department: true,
+      },
+      orderBy: {
+        studentId: 'asc',
+      },
+    });
+  }
+
+  // Admin: View one student
+  async findOne(studentId: number) {
+    const student = await this.prisma.student.findUnique({
+      where: { studentId },
+      include: {
+        department: true,
+      },
+    });
+
+    if (!student) {
+      throw new NotFoundException('Student profile not found.');
+    }
+
+    return student;
+  }
+
+  // Admin: Change a student's department
+  async updateDepartment(
+    studentId: number,
+    departmentId: number,
+  ) {
+    const student = await this.prisma.student.findUnique({
+      where: { studentId },
+    });
+
+    if (!student) {
+      throw new NotFoundException('Student profile not found.');
+    }
+
     const department = await this.prisma.department.findUnique({
-      where: { departmentId: dto.departmentId },
+      where: { departmentId },
     });
 
     if (!department) {
       throw new NotFoundException('Department not found.');
     }
+
+    return this.prisma.student.update({
+      where: { studentId },
+      data: {
+        departmentId,
+      },
+      include: {
+        department: true,
+      },
+    });
   }
-
-  return this.prisma.student.update({
-    where: { userId },
-    data: {
-      ...(dto.name !== undefined && { name: dto.name }),
-      ...(dto.departmentId !== undefined && {
-        departmentId: dto.departmentId,
-      }),
-    },
-    include: {
-      department: true,
-    },
-  });
-}
-
-
-
-
-
-// Admin: View all student profiles
-async findAll() {
-  return this.prisma.student.findMany({
-    include: {
-      department: true,
-    },
-    orderBy: {
-      studentId: 'asc',
-    },
-  });
-}
-
-// Admin: View a specific student profile
-async findOne(studentId: number) {
-  const student = await this.prisma.student.findUnique({
-    where: { studentId },
-    include: {
-      department: true,
-    },
-  });
-
-  if (!student) {
-    throw new NotFoundException('Student profile not found.');
-  }
-
-  return student;
-}
-
-
-
 }

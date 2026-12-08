@@ -3,6 +3,8 @@ import {
   Injectable,
   ConflictException,
   NotFoundException,
+  UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 
 import * as bcrypt from 'bcrypt';
@@ -35,7 +37,7 @@ export class FacultyService {
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
-    const faculty = await this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
           email: dto.email,
@@ -59,8 +61,6 @@ export class FacultyService {
         },
       });
     });
-
-    return faculty;
   }
 
   // Faculty: View own profile
@@ -79,7 +79,7 @@ export class FacultyService {
     return faculty;
   }
 
-  // Faculty: Update own profile
+  // Faculty: Update own name only
   async updateMyProfile(userId: number, dto: UpdateFacultyDto) {
     const faculty = await this.prisma.faculty.findUnique({
       where: { userId },
@@ -89,30 +89,88 @@ export class FacultyService {
       throw new NotFoundException('Faculty profile not found.');
     }
 
-    if (dto.departmentId !== undefined) {
-      const department = await this.prisma.department.findUnique({
-        where: { departmentId: dto.departmentId },
-      });
-
-      if (!department) {
-        throw new NotFoundException('Department not found.');
-      }
-    }
-
     return this.prisma.faculty.update({
       where: { userId },
-      data: dto,
+      data: {
+        ...(dto.name !== undefined && {
+          name: dto.name,
+        }),
+      },
       include: {
         department: true,
       },
     });
   }
 
+  // Faculty: Change own password
+  async changePassword(
+    userId: number,
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string,
+  ) {
+    const faculty = await this.prisma.faculty.findUnique({
+      where: { userId },
+    });
+
+    if (!faculty) {
+      throw new NotFoundException('Faculty profile not found.');
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User account not found.');
+    }
+
+    if (newPassword !== confirmPassword) {
+      throw new BadRequestException(
+        'New password and confirmation do not match.',
+      );
+    }
+
+    const passwordMatch = await bcrypt.compare(
+      currentPassword,
+      user.passwordHash,
+    );
+
+    if (!passwordMatch) {
+      throw new UnauthorizedException(
+        'Current password is incorrect.',
+      );
+    }
+
+    if (await bcrypt.compare(newPassword, user.passwordHash)) {
+      throw new BadRequestException(
+        'New password must be different from your current password.',
+      );
+    }
+
+    const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+    await this.prisma.user.update({
+      where: { userId },
+      data: {
+        passwordHash: newPasswordHash,
+      },
+    });
+
+    return {
+      message: 'Password changed successfully.',
+    };
+  }
+
   // Admin: View all Faculty members
   async findAll() {
     return this.prisma.faculty.findMany({
-      include: { department: true },
-      orderBy: { facultyId: 'asc' },
+      include: {
+        department: true,
+      },
+      orderBy: {
+        facultyId: 'asc',
+      },
     });
   }
 
@@ -120,7 +178,9 @@ export class FacultyService {
   async findOne(facultyId: number) {
     const faculty = await this.prisma.faculty.findUnique({
       where: { facultyId },
-      include: { department: true },
+      include: {
+        department: true,
+      },
     });
 
     if (!faculty) {
@@ -128,5 +188,37 @@ export class FacultyService {
     }
 
     return faculty;
+  }
+
+  // Admin: Change a Faculty member's department
+  async updateDepartment(
+    facultyId: number,
+    departmentId: number,
+  ) {
+    const faculty = await this.prisma.faculty.findUnique({
+      where: { facultyId },
+    });
+
+    if (!faculty) {
+      throw new NotFoundException('Faculty not found.');
+    }
+
+    const department = await this.prisma.department.findUnique({
+      where: { departmentId },
+    });
+
+    if (!department) {
+      throw new NotFoundException('Department not found.');
+    }
+
+    return this.prisma.faculty.update({
+      where: { facultyId },
+      data: {
+        departmentId,
+      },
+      include: {
+        department: true,
+      },
+    });
   }
 }
