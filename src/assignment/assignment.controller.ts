@@ -11,6 +11,16 @@ import {
   UseGuards,
   Req,
 } from '@nestjs/common';
+
+import {
+  ApiTags,
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiBody,
+} from '@nestjs/swagger';
+
 import type { Request } from 'express';
 
 import { AssignmentService } from './assignment.service.js';
@@ -29,6 +39,8 @@ interface AuthenticatedRequest extends Request {
   };
 }
 
+@ApiTags('Assignments')
+@ApiBearerAuth('JWT-auth')
 @Controller('assignments')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class AssignmentController {
@@ -39,6 +51,33 @@ export class AssignmentController {
   // Faculty: Create assignment
   @Post()
   @Roles('Faculty')
+  @ApiOperation({
+    summary: 'Create an assignment',
+    description: 'Allows a Faculty member to create an assignment for a course they manage.',
+  })
+  @ApiBody({
+    type: CreateAssignmentDto,
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Assignment created successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid assignment information.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Faculty access is required or the Faculty member does not manage the specified course.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Course not found.',
+  })
   create(
     @Req() req: AuthenticatedRequest,
     @Body() dto: CreateAssignmentDto,
@@ -46,30 +85,101 @@ export class AssignmentController {
     return this.assignmentService.create(req.user.userId, dto);
   }
 
-  //  Faculty: View all assignments
-    @Get()
-    @Roles('Faculty')
-    findAll(@Req() req: AuthenticatedRequest) {
+  // Faculty: View all assignments
+  @Get()
+  @Roles('Faculty')
+  @ApiOperation({
+    summary: 'View all assignments',
+    description: 'Retrieves assignments belonging to courses managed by the authenticated Faculty member.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Assignments retrieved successfully.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Faculty access is required.',
+  })
+  findAll(@Req() req: AuthenticatedRequest) {
     return this.assignmentService.findAll(req.user.userId);
-    }
-
-    
+  }
 
   // Faculty: View one assignment
-  
-    @Get(':id')
-    @Roles('Faculty')
-    findOne(
+  @Get(':id')
+  @Roles('Faculty')
+  @ApiOperation({
+    summary: 'View one assignment',
+    description: 'Retrieves a specific assignment belonging to a course managed by the authenticated Faculty member.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'ID of the assignment.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Assignment retrieved successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment not found or does not belong to a course managed by this Faculty member.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Faculty access is required.',
+  })
+  findOne(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
-    ) {
+  ) {
     return this.assignmentService.findOne(req.user.userId, id);
-    }
-
+  }
 
   // Faculty: Update assignment
   @Patch(':id')
   @Roles('Faculty')
+  @ApiOperation({
+    summary: 'Update an assignment',
+    description: 'Allows a Faculty member to update an assignment they manage.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'ID of the assignment to update.',
+  })
+  @ApiBody({
+    type: UpdateAssignmentDto,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Assignment updated successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid assignment information.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment not found.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Faculty access is required.',
+  })
   update(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
@@ -85,6 +195,32 @@ export class AssignmentController {
   // Faculty: Delete assignment
   @Delete(':id')
   @Roles('Faculty')
+  @ApiOperation({
+    summary: 'Delete an assignment',
+    description: 'Allows a Faculty member to delete an assignment they manage.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'ID of the assignment to delete.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Assignment deleted successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment not found.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Faculty access is required.',
+  })
   remove(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,

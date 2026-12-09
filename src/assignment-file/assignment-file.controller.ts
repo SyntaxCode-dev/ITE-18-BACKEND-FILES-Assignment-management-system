@@ -29,6 +29,17 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 
 import { AssignmentFileService } from './assignment-file.service.js';
 
+import {
+  ApiTags,
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiConsumes,
+  ApiBody,
+  ApiProduces,
+} from '@nestjs/swagger';
+
 interface AuthenticatedRequest extends Request {
   user: {
     userId: number;
@@ -70,6 +81,8 @@ const allowedMimeTypes = [
   'image/jpeg',
 ];
 
+@ApiTags('Assignment Files')
+@ApiBearerAuth('JWT-auth')
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class AssignmentFileController {
@@ -114,6 +127,50 @@ export class AssignmentFileController {
       },
     }),
   )
+  @ApiOperation({
+    summary: 'Upload an assignment file',
+    description: 'Allows a Faculty member to upload a file to an assignment they manage. Accepted formats include PDF, Word, PowerPoint, Excel, TXT, and images. Maximum file size is 10 MB.',
+  })
+  @ApiParam({
+    name: 'assignmentId',
+    type: Number,
+    example: 1,
+    description: 'ID of the assignment where the file will be uploaded.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'Assignment file to upload. Maximum size: 10 MB.',
+        },
+      },
+      required: ['file'],
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Assignment file uploaded successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Unsupported file type, missing file, or file exceeds the size limit.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment not found.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Faculty access is required or the assignment does not belong to this Faculty member.',
+  })
   upload(
     @Req() req: AuthenticatedRequest,
     @Param('assignmentId', ParseIntPipe) assignmentId: number,
@@ -129,6 +186,32 @@ export class AssignmentFileController {
   // FACULTY AND STUDENT: View assignment files
   @Get('assignments/:assignmentId/files')
   @Roles('Faculty', 'Student')
+  @ApiOperation({
+    summary: 'View assignment files',
+    description: 'Allows Faculty members and enrolled Students to view the files attached to an assignment. Access depends on the authenticated user role.',
+  })
+  @ApiParam({
+    name: 'assignmentId',
+    type: Number,
+    example: 1,
+    description: 'ID of the assignment.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Assignment files retrieved successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment not found or inaccessible.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Only Faculty and Student accounts can access this endpoint.',
+  })
   findAll(
     @Req() req: AuthenticatedRequest,
     @Param('assignmentId', ParseIntPipe) assignmentId: number,
@@ -149,6 +232,33 @@ export class AssignmentFileController {
   // FACULTY AND STUDENT: Download an assignment file
   @Get('assignment-files/:id/download')
   @Roles('Faculty', 'Student')
+  @ApiOperation({
+    summary: 'Download an assignment file',
+    description: 'Allows Faculty members and Students with access to the assignment to download an attached file.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'ID of the assignment file.',
+  })
+  @ApiProduces('application/octet-stream')
+  @ApiResponse({
+    status: 200,
+    description: 'Assignment file downloaded successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment file not found.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. The user does not have permission to download this file.',
+  })
   async download(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
@@ -171,6 +281,32 @@ export class AssignmentFileController {
   // FACULTY: Delete a file from their own assignment
   @Delete('assignment-files/:id')
   @Roles('Faculty')
+  @ApiOperation({
+    summary: 'Delete an assignment file',
+    description: 'Allows a Faculty member to delete a file attached to an assignment they manage.',
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    example: 1,
+    description: 'ID of the assignment file to delete.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Assignment file deleted successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment file not found.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. A valid JWT token is required.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Faculty access is required or the file does not belong to this Faculty member.',
+  })
   remove(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseIntPipe) id: number,
