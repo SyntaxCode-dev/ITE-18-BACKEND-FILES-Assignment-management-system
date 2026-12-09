@@ -12,6 +12,15 @@ import { Roles } from './auth/decorators/roles.decorator.js';
 @Controller()
 export class AppController {
 
+  
+@Get('test')
+getHello() {
+  return {
+    message: 'Welcome to the Assignment Grading System API!',
+  };
+}
+
+
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Admin')
   @Get('admin')

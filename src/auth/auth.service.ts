@@ -11,6 +11,14 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import * as bcrypt from 'bcrypt';
 
+
+// TEMPORARY PASSWORD HASH TEST
+const passwordHash = await bcrypt.hash('Admin21', 10);
+
+console.log('TEST PASSWORD:', 'Admin21');
+console.log('GENERATED HASH:', passwordHash);
+
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -133,4 +141,9 @@ async register(dto: RegisterDto) {
       access_token: await this.jwtService.signAsync(payload),
     };
   }
+
+
+
+
+  
 }

@@ -47,7 +47,6 @@ export class CourseService {
         },
       });
     } catch (error) {
-      // Handle the unlikely case of a duplicate generated code
       if (
         error instanceof Error &&
         'code' in error &&
@@ -62,7 +61,7 @@ export class CourseService {
     }
   }
 
-  // Faculty: View their own courses
+  // Faculty: View own courses
   async findAll(userId: number) {
     const faculty = await this.prisma.faculty.findUnique({
       where: { userId },
@@ -106,7 +105,7 @@ export class CourseService {
     return course;
   }
 
-  // Faculty: Update their own course
+  // Faculty: Update course title and description only
   async update(
     userId: number,
     courseId: number,
@@ -114,28 +113,30 @@ export class CourseService {
   ) {
     if (Object.keys(dto).length === 0) {
       throw new BadRequestException(
-        'At least one field must be provided.',
+        'Please provide a course title or description to update.',
       );
     }
 
-    const course = await this.findOne(userId, courseId);
-
-    if (dto.code !== undefined) {
-      throw new BadRequestException(
-        'Course codes are generated automatically and cannot be changed.',
-      );
-    }
+    // Verify that this course belongs to the logged-in Faculty
+    await this.findOne(userId, courseId);
 
     return this.prisma.course.update({
       where: { courseId },
-      data: dto,
+      data: {
+        ...(dto.title !== undefined && {
+          title: dto.title,
+        }),
+        ...(dto.description !== undefined && {
+          description: dto.description,
+        }),
+      },
     });
   }
 
   // Faculty: Delete their own course
   async remove(userId: number, courseId: number) {
     const course = await this.findOne(userId, courseId);
-    
+
     const relatedRecords = await this.prisma.course.findUnique({
       where: { courseId },
       include: {
@@ -148,7 +149,7 @@ export class CourseService {
         },
       },
     });
-console.log('Related records:', relatedRecords?._count);
+
     if (
       relatedRecords &&
       (
@@ -166,7 +167,4 @@ console.log('Related records:', relatedRecords?._count);
       where: { courseId: course.courseId },
     });
   }
-
-  
-
 }

@@ -1,25 +1,18 @@
 
 import {
-  IsString,
-  IsNotEmpty,
   IsOptional,
-  MaxLength,
+  IsString,
+  MinLength,
 } from 'class-validator';
 
 export class UpdateCourseDto {
   @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(50)
-  code?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(255)
+  @MinLength(2)
   title?: string;
 
   @IsOptional()
   @IsString()
+  @MinLength(2)
   description?: string;
 }
