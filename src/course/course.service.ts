@@ -105,6 +105,54 @@ export class CourseService {
     return course;
   }
 
+  // Faculty: View one course with all its assignments
+  // Faculty: View one course with all its assignments and assignment files
+async findOneWithAssignments(
+  userId: number,
+  courseId: number,
+) {
+  const faculty = await this.prisma.faculty.findUnique({
+    where: { userId },
+  });
+
+  if (!faculty) {
+    throw new NotFoundException('Faculty profile not found.');
+  }
+
+  const course = await this.prisma.course.findFirst({
+    where: {
+      courseId,
+      facultyId: faculty.facultyId,
+    },
+    include: {
+      assignments: {
+        orderBy: {
+          createdAt: 'desc',
+        },
+        include: {
+          assignmentFiles: {
+            select: {
+              assignmentFileId: true,
+              assignmentId: true,
+              fileName: true,
+              uploadedAt: true,
+            },
+            orderBy: {
+              uploadedAt: 'desc',
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!course) {
+    throw new NotFoundException('Course not found.');
+  }
+
+  return course;
+}
+
   // Faculty: Update course title and description only
   async update(
     userId: number,

@@ -3,7 +3,6 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
-  
 } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -96,6 +95,145 @@ export class EnrollmentService {
     });
   }
 
+  // Student: View assignments, assignment files,
+  // own submission files, and grades in an enrolled course
+  async findCourseAssignments(userId: number, courseId: number) {
+    const student = await this.prisma.student.findUnique({
+      where: { userId },
+      select: {
+        studentId: true,
+      },
+    });
+
+    if (!student) {
+      throw new NotFoundException('Student profile not found.');
+    }
+
+    const enrollment = await this.prisma.enrollment.findUnique({
+      where: {
+        studentId_courseId: {
+          studentId: student.studentId,
+          courseId,
+        },
+      },
+      include: {
+        course: {
+          include: {
+            assignments: {
+              orderBy: {
+                createdAt: 'desc',
+              },
+              select: {
+                assignmentId: true,
+                courseId: true,
+                title: true,
+                description: true,
+                dueDate: true,
+                courseWeightPercentage: true,
+                createdAt: true,
+
+                // Faculty-uploaded assignment files
+                assignmentFiles: {
+                  select: {
+                    assignmentFileId: true,
+                    assignmentId: true,
+                    fileName: true,
+                    uploadedAt: true,
+                  },
+                  orderBy: {
+                    uploadedAt: 'desc',
+                  },
+                },
+
+                // Only retrieve this student's submission
+                submissions: {
+                  where: {
+                    studentId: student.studentId,
+                  },
+                  select: {
+                    submissionId: true,
+                    assignmentId: true,
+                    studentId: true,
+                    fileName: true,
+                    submittedAt: true,
+                    status: true,
+
+                    // Grade is null when the submission
+                    // has not been graded yet
+                    grading: {
+                      select: {
+                        gradeId: true,
+                        score: true,
+                        remarks: true,
+                        feedback: true,
+                        gradedAt: true,
+
+                        // Individual rubric scores
+                        rubricScores: {
+                          select: {
+                            rubricScoreId: true,
+                            pointsAwarded: true,
+                            rubric: {
+                              select: {
+                                rubricId: true,
+                                criterionName: true,
+                                maxPoints: true,
+                                weightPercentage: true,
+                              },
+                            },
+                            performanceLevel: {
+                              select: {
+                                performanceLevelId: true,
+                                levelName: true,
+                                minimumPercentage: true,
+                                maximumPercentage: true,
+                                description: true,
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!enrollment || enrollment.status !== 'Active') {
+      throw new NotFoundException('Active enrollment not found.');
+    }
+
+    // Return one submission belonging to the authenticated student
+    // and rename its grading relation to grade.
+    return {
+      ...enrollment.course,
+      assignments: enrollment.course.assignments.map(
+        ({ submissions, ...assignment }) => {
+          const submission = submissions[0] ?? null;
+
+          return {
+            ...assignment,
+            mySubmission: submission
+              ? {
+                  submissionId: submission.submissionId,
+                  assignmentId: submission.assignmentId,
+                  studentId: submission.studentId,
+                  fileName: submission.fileName,
+                  submittedAt: submission.submittedAt,
+                  status: submission.status,
+                  grade: submission.grading ?? null,
+                }
+              : null,
+          };
+        },
+      ),
+    };
+  }
+
   // Faculty: View students enrolled in their course
   async findCourseStudents(userId: number, courseId: number) {
     const faculty = await this.prisma.faculty.findUnique({
@@ -130,7 +268,6 @@ export class EnrollmentService {
       },
     });
   }
-
 
   // Student: Drop an enrolled course
   async dropCourse(userId: number, courseId: number) {

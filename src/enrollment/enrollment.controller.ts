@@ -111,6 +111,48 @@ export class EnrollmentController {
     );
   }
 
+  // Student: View assignments, assignment files,
+  // own submission files, and grades in an enrolled course
+  @Get('course/:courseId/assignments')
+  @Roles('Student')
+  @ApiOperation({
+    summary: 'View assignments and related files and grades',
+    description:
+      'Returns all assignments in an actively enrolled course, including Faculty-uploaded assignment files, the authenticated student own submission and submission file details, and grade information when available.',
+  })
+  @ApiParam({
+    name: 'courseId',
+    type: Number,
+    description: 'ID of the enrolled course.',
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'Successfully retrieved the course, assignments, assignment files, the student own submissions, and available grades.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. JWT token is missing or invalid.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Only students can access this endpoint.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Student profile or active enrollment not found.',
+  })
+  findCourseAssignments(
+    @Req() req: AuthenticatedRequest,
+    @Param('courseId', ParseIntPipe) courseId: number,
+  ) {
+    return this.enrollmentService.findCourseAssignments(
+      req.user.userId,
+      courseId,
+    );
+  }
+
   // Faculty: View students enrolled in their course
   @Get('course/:courseId/students')
   @Roles('Faculty')
