@@ -1,29 +1,44 @@
-
+import { ApiProperty } from '@nestjs/swagger';
 import {
   IsInt,
-  IsNotEmpty,
   IsString,
-  MaxLength,
+  IsNotEmpty,
+  IsNumber,
   Min,
   Max,
-  IsNumber,
 } from 'class-validator';
 
 export class CreateCourseOutcomeDto {
+  @ApiProperty({
+    example: 1,
+    description: 'ID of the course associated with this Course Outcome.',
+  })
   @IsInt()
-  @Min(1)
   courseId: number;
 
+  @ApiProperty({
+    example: 'CO1',
+    description: 'Unique Course Outcome code within the course.',
+  })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(10)
   coCode: string;
 
+  @ApiProperty({
+    example: 'Demonstrate understanding of fundamental programming concepts.',
+    description: 'Description of the expected learning outcome.',
+  })
   @IsString()
   @IsNotEmpty()
   description: string;
 
-  @IsNumber({ maxDecimalPlaces: 2 })
+  @ApiProperty({
+    example: 80,
+    description: 'Required attainment percentage for this Course Outcome.',
+    minimum: 0,
+    maximum: 100,
+  })
+  @IsNumber()
   @Min(0)
   @Max(100)
   requiredAttainmentPercentage: number;

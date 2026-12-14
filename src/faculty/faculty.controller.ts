@@ -45,7 +45,7 @@ export class FacultyController {
   // Faculty: View own profile
   @Get('profile/me')
   @ApiOperation({
-    summary: 'View own faculty profile',
+    summary: 'View own faculty profile- Faculty Only',
     description: 'Allows a Faculty member to retrieve their own profile using their authenticated account.',
   })
   @ApiResponse({
@@ -67,7 +67,7 @@ export class FacultyController {
   // Faculty: Update own name
   @Patch('profile/me')
   @ApiOperation({
-    summary: 'Update own faculty profile',
+    summary: 'Update own faculty profile - Faculty Only',
     description: 'Allows a Faculty member to update their own profile information.',
   })
   @ApiBody({
@@ -102,7 +102,7 @@ export class FacultyController {
   // Faculty: Change own password
   @Patch('change-password')
   @ApiOperation({
-    summary: 'Change own faculty password',
+    summary: 'Change own faculty password - Faculty Only',
     description: 'Allows a Faculty member to change their password by providing their current password and confirming the new password.',
   })
   @ApiBody({

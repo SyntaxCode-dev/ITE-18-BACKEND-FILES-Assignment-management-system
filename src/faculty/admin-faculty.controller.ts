@@ -38,7 +38,7 @@ export class AdminFacultyController {
   // Admin: Create Faculty account and profile
   @Post()
   @ApiOperation({
-    summary: 'Create a faculty account',
+    summary: 'Create a faculty account- Admin Only',
     description: 'Allows an Admin to create a Faculty user account and its faculty profile.',
   })
   @ApiBody({
@@ -71,7 +71,7 @@ export class AdminFacultyController {
   // Admin: View all Faculty members
   @Get()
   @ApiOperation({
-    summary: 'View all faculty members',
+    summary: 'View all faculty members- Admin Only',
     description: 'Allows an Admin to retrieve all registered Faculty members.',
   })
   @ApiResponse({
@@ -93,7 +93,7 @@ export class AdminFacultyController {
   // Admin: View one Faculty member
   @Get(':facultyId')
   @ApiOperation({
-    summary: 'View one faculty member',
+    summary: 'View one faculty member- Admin Only',
     description: 'Allows an Admin to retrieve a Faculty member using their faculty ID.',
   })
   @ApiParam({
@@ -127,7 +127,7 @@ export class AdminFacultyController {
   // Admin: Change Faculty department
   @Patch(':facultyId/department')
   @ApiOperation({
-    summary: 'Change faculty department',
+    summary: 'Change faculty department- Admin Only',
     description: 'Allows an Admin to assign a Faculty member to another existing department.',
   })
   @ApiParam({

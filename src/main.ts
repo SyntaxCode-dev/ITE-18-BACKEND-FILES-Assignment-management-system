@@ -49,7 +49,7 @@ async function bootstrap() {
   SwaggerModule.setup('api', app, document);
 
   // Render configuration
-  const port = process.env.PORT || 3003;
+  const port = process.env.PORT || 3007;
 
   await app.listen(port, '0.0.0.0');
 

@@ -37,7 +37,7 @@ export class StudentController {
   // Student: View own profile
   @Get('profile')
   @ApiOperation({
-    summary: 'View my student profile',
+    summary: 'View my student profile- Student Only',
     description: 'Allows the authenticated Student to view their own profile.',
   })
   @ApiResponse({
@@ -61,7 +61,7 @@ export class StudentController {
   // Student: Update own profile
   @Patch('profile')
   @ApiOperation({
-    summary: 'Update my student profile',
+    summary: 'Update my student profile- Student Only',
     description: 'Allows the authenticated Student to update their own profile information, such as their name.',
   })
   @ApiBody({ type: UpdateStudentDto })
@@ -87,7 +87,7 @@ export class StudentController {
   // Student: Change own password
   @Patch('change-password')
   @ApiOperation({
-    summary: 'Change my password',
+    summary: 'Change my password- Student Only',
     description: 'Allows the authenticated Student to change their password after providing their current password.',
   })
   @ApiBody({ type: ChangePasswordDto })

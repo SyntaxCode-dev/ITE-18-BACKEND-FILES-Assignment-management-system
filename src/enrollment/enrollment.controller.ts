@@ -49,7 +49,7 @@ export class EnrollmentController {
   @Post()
   @Roles('Student')
   @ApiOperation({
-    summary: 'Enroll in a course',
+    summary: 'Enroll in a course- Student Only',
     description: 'Allows a student to enroll in a course using its course code.',
   })
   @ApiResponse({
@@ -90,7 +90,7 @@ export class EnrollmentController {
   @Get('my-courses')
   @Roles('Student')
   @ApiOperation({
-    summary: 'View my enrolled courses',
+    summary: 'View my enrolled courses - Student Only',
     description: 'Returns the courses enrolled by the authenticated student.',
   })
   @ApiResponse({
@@ -116,7 +116,7 @@ export class EnrollmentController {
   @Get('course/:courseId/assignments')
   @Roles('Student')
   @ApiOperation({
-    summary: 'View assignments and related files and grades',
+    summary: 'View assignments and related files and grades- Student Only',
     description:
       'Returns all assignments in an actively enrolled course, including Faculty-uploaded assignment files, the authenticated student own submission and submission file details, and grade information when available.',
   })
@@ -157,7 +157,7 @@ export class EnrollmentController {
   @Get('course/:courseId/students')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'View students enrolled in a course',
+    summary: 'View students enrolled in a course- Faculty Only',
     description: 'Allows faculty to view students enrolled in their own course.',
   })
   @ApiParam({
@@ -196,7 +196,7 @@ export class EnrollmentController {
   @Delete('course/:courseId')
   @Roles('Student')
   @ApiOperation({
-    summary: 'Drop an enrolled course',
+    summary: 'Drop an enrolled course- Student Only',
     description: 'Allows a student to drop a course they are enrolled in.',
   })
   @ApiParam({

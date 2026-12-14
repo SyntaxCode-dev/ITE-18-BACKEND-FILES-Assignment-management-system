@@ -114,7 +114,7 @@ export class SubmissionController {
     }),
   )
   @ApiOperation({
-    summary: 'Submit or replace an assignment file',
+    summary: 'Submit or replace an assignment file- Student Only',
     description:
       'Allows a Student to upload or replace their assignment submission. Accepted extensions: PDF, DOC, DOCX, PNG, JPG, JPEG, and ZIP. Maximum file size: 10 MB.',
   })
@@ -174,7 +174,7 @@ export class SubmissionController {
   @Get('assignments/:assignmentId/submissions/my')
   @Roles('Student')
   @ApiOperation({
-    summary: 'View my assignment submission',
+    summary: 'View my assignment submission- Student Only',
     description:
       'Allows a Student to view their own submission for a specific assignment.',
   })
@@ -214,7 +214,7 @@ export class SubmissionController {
   @Get('assignments/:assignmentId/submissions')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'View all submissions for an assignment',
+    summary: 'View all submissions for an assignment- Faculty Only',
     description:
       'Allows Faculty to view all student submissions for an assignment they manage.',
   })
@@ -254,7 +254,7 @@ export class SubmissionController {
   @Get('assignments/:assignmentId/submissions/:id')
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'View one assignment submission',
+    summary: 'View one assignment submission- Faculty and Student Only',
     description:
       'Allows Faculty or a Student to view a specific submission, subject to service-level access checks.',
   })
@@ -303,7 +303,7 @@ export class SubmissionController {
   @Get('assignments/:assignmentId/submissions/:id/download')
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'Download a submission file',
+    summary: 'Download a submission file (faculty, student)',
     description:
       'Allows Faculty or the submitting Student to download an assignment submission file, subject to service-level access checks.',
   })

@@ -52,7 +52,7 @@ export class AssignmentController {
   @Post()
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Create an assignment',
+    summary: 'Create an assignment - Faculty Only',
     description: 'Allows a Faculty member to create an assignment for a course they manage.',
   })
   @ApiBody({
@@ -89,7 +89,7 @@ export class AssignmentController {
   @Get()
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'View all assignments',
+    summary: 'View all assignments- Faculty Only',
     description: 'Retrieves assignments belonging to courses managed by the authenticated Faculty member.',
   })
   @ApiResponse({
@@ -112,7 +112,7 @@ export class AssignmentController {
   @Get(':id')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'View one assignment',
+    summary: 'View one assignment - Faculty Only',
     description: 'Retrieves a specific assignment belonging to a course managed by the authenticated Faculty member.',
   })
   @ApiParam({
@@ -148,7 +148,7 @@ export class AssignmentController {
   @Patch(':id')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Update an assignment',
+    summary: 'Update an assignment- Faculty Only',
     description: 'Allows a Faculty member to update an assignment they manage.',
   })
   @ApiParam({
@@ -196,7 +196,7 @@ export class AssignmentController {
   @Delete(':id')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Delete an assignment',
+    summary: 'Delete an assignment- Faculty Only',
     description: 'Allows a Faculty member to delete an assignment they manage.',
   })
   @ApiParam({

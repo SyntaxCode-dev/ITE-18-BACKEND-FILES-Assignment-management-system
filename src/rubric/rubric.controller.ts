@@ -52,7 +52,7 @@ export class RubricController {
   )
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Create a rubric criterion',
+    summary: 'Create a rubric criterion- Faculty Only',
     description:
       'Allows Faculty to create a rubric criterion under a category of their own assignment. The selected Course Outcome must belong to the same course as the assignment.',
   })
@@ -107,7 +107,7 @@ export class RubricController {
   )
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'View all rubrics in a category',
+    summary: 'View all rubrics in a category- Faculty and Student Only',
     description:
       'Faculty can view rubrics for their own assignment. Students can view rubrics if they are actively enrolled in the assignment course.',
   })
@@ -163,7 +163,7 @@ export class RubricController {
   )
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'View one rubric criterion',
+    summary: 'View one rubric criterion- Faculty and student Only',
     description:
       'Allows Faculty and actively enrolled Students to view a specific rubric criterion belonging to the specified assignment and category.',
   })
@@ -227,7 +227,7 @@ export class RubricController {
   )
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Update a rubric criterion',
+    summary: 'Update a rubric criterion- Faculty Only',
     description:
       'Allows Faculty to update a rubric criterion belonging to a category in their own assignment. The Course Outcome, if changed, must belong to the same course.',
   })
@@ -289,7 +289,7 @@ export class RubricController {
   )
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Delete a rubric criterion',
+    summary: 'Delete a rubric criterion- Faculty Only',
     description:
       'Allows Faculty to delete a rubric criterion from their own assignment. A rubric cannot be deleted if it is already used in grading records.',
   })

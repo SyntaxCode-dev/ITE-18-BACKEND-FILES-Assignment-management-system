@@ -53,7 +53,7 @@ export class RubricCategoryController {
   @Post('assignments/:assignmentId/rubric-categories')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Create a rubric category',
+    summary: 'Create a rubric category- Faculty Only',
     description:
       'Allows a Faculty member to create a rubric category for an assignment they own.',
   })
@@ -88,7 +88,7 @@ export class RubricCategoryController {
   @Get('assignments/:assignmentId/rubric-categories')
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'View all rubric categories',
+    summary: 'View all rubric categories- Faculty and Student Only',
     description:
       'Faculty can view categories for their own assignment. Students can view categories if they are actively enrolled in the assignment course.',
   })
@@ -166,7 +166,7 @@ export class RubricCategoryController {
   @ApiOperation({
     summary: 'Update a rubric category',
     description:
-      'Allows a Faculty member to update the category name of a rubric category in their own assignment.',
+      'Allows a Faculty member to update the category name of a rubric category in their own assignment.- Faculty Only',
   })
   @ApiParam({
     name: 'assignmentId',
@@ -203,7 +203,7 @@ export class RubricCategoryController {
   @Delete('assignments/:assignmentId/rubric-categories/:id')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Delete a rubric category',
+    summary: 'Delete a rubric category- Faculty Only',
     description:
       'Allows a Faculty member to delete a category from their own assignment. A category cannot be deleted if it already contains rubric criteria.',
   })

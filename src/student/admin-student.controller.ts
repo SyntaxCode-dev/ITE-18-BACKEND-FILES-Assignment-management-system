@@ -35,7 +35,7 @@ export class AdminStudentController {
   // Admin: View all students
   @Get()
   @ApiOperation({
-    summary: 'View all students',
+    summary: 'View all students- Admin Only',
     description: 'Allows an Admin to retrieve the list of all registered students.',
   })
   @ApiResponse({
@@ -57,7 +57,7 @@ export class AdminStudentController {
   // Admin: View one student
   @Get(':studentId')
   @ApiOperation({
-    summary: 'View one student',
+    summary: 'View one student- Admin Only',
     description: 'Allows an Admin to retrieve a student using their student ID.',
   })
   @ApiParam({
@@ -91,7 +91,7 @@ export class AdminStudentController {
   // Admin: Change a student's department
   @Patch(':studentId/department')
   @ApiOperation({
-    summary: 'Change a student department',
+    summary: 'Change a student department- Admin Only',
     description: 'Allows an Admin to assign a student to another existing department.',
   })
   @ApiParam({

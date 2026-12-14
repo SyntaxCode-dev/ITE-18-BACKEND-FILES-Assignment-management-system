@@ -45,7 +45,7 @@ export class GradingController {
   )
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Grade a student submission',
+    summary: 'Grade a student submission- Faculty Only',
     description:
       'Allows Faculty to create a grade for a student\'s submission.'
   })
@@ -102,7 +102,7 @@ export class GradingController {
   )
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Update a submission grade',
+    summary: 'Update a submission grade- Faculty Only',
     description:
       'Allows Faculty to update an existing grade for a student submission.',
   })
@@ -159,7 +159,7 @@ export class GradingController {
   )
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'View a submission grade',
+    summary: 'View a submission grade - Faculty and Student Only',
     description:
       'Allows Faculty and the Student to view the grade for a specific submission, subject to service-level access checks.',
   })
@@ -207,7 +207,7 @@ export class GradingController {
   @Get('assignments/:assignmentId/grades')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'View all grades for an assignment',
+    summary: 'View all grades for an assignment- Faculty Only',
     description:
       'Allows Faculty to retrieve the grades of students for a specific assignment.',
   })
@@ -247,7 +247,7 @@ export class GradingController {
   @Get('grades/my')
   @Roles('Student')
   @ApiOperation({
-    summary: 'View my grades',
+    summary: 'View my grades- Student Only',
     description:
       'Allows a Student to retrieve their own grades.'
   })

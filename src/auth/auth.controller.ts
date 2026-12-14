@@ -25,7 +25,7 @@ export class AuthController {
   // Public: View available departments
   @Get('departments')
   @ApiOperation({
-    summary: 'Get available departments',
+    summary: 'Get available departments- Public Use',
     description: 'Retrieves all departments available for student registration.',
   })
   @ApiResponse({

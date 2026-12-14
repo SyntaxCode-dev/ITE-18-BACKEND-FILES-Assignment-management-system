@@ -39,7 +39,7 @@ export class DepartmentController {
   // Admin: Create department
   @Post()
   @ApiOperation({
-    summary: 'Create a department',
+    summary: 'Create a department-Admin Only',
     description: 'Admin can create a new department.',
   })
   @ApiBody({ type: CreateDepartmentDto })
@@ -66,7 +66,7 @@ export class DepartmentController {
   // Admin: View all departments
   @Get()
   @ApiOperation({
-    summary: 'View all departments',
+    summary: 'View all departments - Admin Only',
     description: 'Admin can retrieve the list of all departments.',
   })
   @ApiResponse({
@@ -80,7 +80,7 @@ export class DepartmentController {
   // Admin: View one department
   @Get(':id')
   @ApiOperation({
-    summary: 'View one department',
+    summary: 'View one department - Admin Only',
     description: 'Admin can retrieve a department using its ID.',
   })
   @ApiParam({
@@ -104,7 +104,7 @@ export class DepartmentController {
   // Admin: Update department
   @Patch(':id')
   @ApiOperation({
-    summary: 'Update a department',
+    summary: 'Update a department - Admin Only',
     description: 'Admin can update department information.',
   })
   @ApiParam({
@@ -132,7 +132,7 @@ export class DepartmentController {
   // Admin: Delete department
   @Delete(':id')
   @ApiOperation({
-    summary: 'Delete a department',
+    summary: 'Delete a department - Admin Only',
     description: 'Admin can delete a department.',
   })
   @ApiParam({

@@ -128,7 +128,7 @@ export class AssignmentFileController {
     }),
   )
   @ApiOperation({
-    summary: 'Upload an assignment file',
+    summary: 'Upload an assignment file- Faculty Only',
     description: 'Allows a Faculty member to upload a file to an assignment they manage. Accepted formats include PDF, Word, PowerPoint, Excel, TXT, and images. Maximum file size is 10 MB.',
   })
   @ApiParam({
@@ -187,7 +187,7 @@ export class AssignmentFileController {
   @Get('assignments/:assignmentId/files')
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'View assignment files',
+    summary: 'View assignment files- Faculty and Student Only',
     description: 'Allows Faculty members and enrolled Students to view the files attached to an assignment. Access depends on the authenticated user role.',
   })
   @ApiParam({
@@ -233,7 +233,7 @@ export class AssignmentFileController {
   @Get('assignment-files/:id/download')
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'Download an assignment file',
+    summary: 'Download an assignment file- Faculty Only',
     description: 'Allows Faculty members and Students with access to the assignment to download an attached file.',
   })
   @ApiParam({
@@ -282,7 +282,7 @@ export class AssignmentFileController {
   @Delete('assignment-files/:id')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Delete an assignment file',
+    summary: 'Delete an assignment file- Faculty Only',
     description: 'Allows a Faculty member to delete a file attached to an assignment they manage.',
   })
   @ApiParam({

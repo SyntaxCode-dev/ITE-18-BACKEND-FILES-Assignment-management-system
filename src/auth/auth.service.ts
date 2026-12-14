@@ -12,7 +12,7 @@ import { LoginDto } from './dto/login.dto.js';
 import * as bcrypt from 'bcrypt';
 
 
-// TEMPORARY PASSWORD HASH TEST
+// TEMPORARY PASSWORD HASH TEST If you want to create a Admin password
 const passwordHash = await bcrypt.hash('Admin21', 10);
 
 console.log('TEST PASSWORD:', 'Admin21');

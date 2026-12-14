@@ -41,11 +41,11 @@ export class RubricPerformanceLevelController {
     private readonly rubricPerformanceLevelService: RubricPerformanceLevelService,
   ) {}
 
-  // Faculty: Create default performance levels for their own course.
+  // Faculty: Create default performance levels for their own course.- Faculty Only
   @Post('defaults')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Create default performance levels',
+    summary: 'Create default performance levels- Faculty Only',
     description:
       'Creates four default performance levels for the Faculty member’s own course. This is allowed only when no performance levels exist yet.',
   })
@@ -85,11 +85,11 @@ export class RubricPerformanceLevelController {
     );
   }
 
-  // Faculty: Create a custom performance level.
+  // Faculty: Create a custom performance level.- Faculty Only
   @Post()
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Create a custom performance level',
+    summary: 'Create a custom performance level- Faculty Only',
     description:
       'Allows Faculty to create a custom performance level for their own course. The percentage range must be between 0 and 100 and must not overlap with an existing level.',
   })
@@ -143,7 +143,7 @@ export class RubricPerformanceLevelController {
   @Get()
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'View all course performance levels',
+    summary: 'View all course performance levels- Faculty and Student Only',
     description:
       'Allows the Faculty managing the course and Students actively enrolled in the course to view its performance levels.',
   })
@@ -191,7 +191,7 @@ export class RubricPerformanceLevelController {
   @Get(':levelId')
   @Roles('Faculty', 'Student')
   @ApiOperation({
-    summary: 'View one performance level',
+    summary: 'View one performance level- Faculty and Student Only',
     description:
       'Allows the Faculty managing the course and Students actively enrolled in the course to view one specific performance level.',
   })
@@ -247,7 +247,7 @@ export class RubricPerformanceLevelController {
   @Patch(':levelId')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Update a performance level',
+    summary: 'Update a performance level- Faculty Only',
     description:
       'Allows Faculty to update a performance level in their own course. Percentage ranges must remain valid and cannot overlap with other levels.',
   })
@@ -309,7 +309,7 @@ export class RubricPerformanceLevelController {
   @Delete(':levelId')
   @Roles('Faculty')
   @ApiOperation({
-    summary: 'Delete a performance level',
+    summary: 'Delete a performance level- Faculty Only',
     description:
       'Allows Faculty to delete a performance level from their own course, provided that the level has not been used in grading records.',
   })
